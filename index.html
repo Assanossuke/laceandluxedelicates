@@ -1119,7 +1119,7 @@ function openProduct(id){
   renderDetail();openShade('productModal');
 }
 function escapeProductText(value){return String(value||'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));}
-function plainProductDescription(html){const node=document.createElement('div');node.innerHTML=String(html||'');return (node.textContent||node.innerText||'').replace(/\\s+/g,' ').trim();}
+function plainProductDescription(html){const node=document.createElement('div');node.innerHTML=String(html||'');node.querySelectorAll('script,style').forEach(el=>el.remove());return (node.textContent||node.innerText||'').replace(/\\s+/g,' ').trim();}
 function selectedVariant(p){return (p.variants||[]).find(v=>(p.options||[]).every((o,i)=>(v['option'+(i+1)]||'')===(selectedVariantOptions[i]||'')));}
 function variantCanBeSelected(index,value){const p=selectedProduct;return (p.variants||[]).some(v=>v.available!==false&&(p.options||[]).every((o,i)=>i===index?(v['option'+(i+1)]||'')===value:(selectedVariantOptions[i]||'')===(v['option'+(i+1)]||'')));}
 function renderVariantOptions(){
@@ -1192,7 +1192,7 @@ function openCheckout(){
   renderCheckout();
   openShade('checkoutModal');
 }
-function checkoutCart(){const lines=cart.map(item=>{if(item.variantId)return {variantId:item.variantId,qty:item.qty};const p=PRODUCTS.find(x=>x.id===String(item.id));const v=p&&(p.variants||[]).find(x=>x.available!==false&&(p.options||[]).every((o,i)=>{const value=x['option'+(i+1)]||'';const saved=(item.optionsText||item.size||'').split(' · ');return !saved[i]||saved[i]===value;}))||(p&&(p.variants||[]).find(x=>x.available!==false));return v?{variantId:v.id,qty:item.qty}:null;}).filter(Boolean);const url=shopifyCheckoutUrl(lines);if(!url){showToast('Please refresh the catalogue before checkout');return;}window.location.href=url;}
+function checkoutCart(){const lines=cart.map(item=>{if(item.variantId)return {variantId:item.variantId,qty:item.qty};const p=PRODUCTS.find(x=>x.id===String(item.id));const v=p&&(p.variants||[]).find(x=>x.available!==false&&(p.options||[]).every((o,i)=>{const value=x['option'+(i+1)]||'';const saved=(item.optionsText||item.size||'').split(' · ');const name=(o.name||'').toLowerCase();const legacy=name.includes('color')||name.includes('colour')?item.colour:item.size;return saved[i]?saved[i]===value:(!legacy||legacy===value);}))||(p&&(p.variants||[]).find(x=>x.available!==false));return v?{variantId:v.id,qty:item.qty}:null;}).filter(Boolean);const url=shopifyCheckoutUrl(lines);if(!url){showToast('Please refresh the catalogue before checkout');return;}window.location.href=url;}
 
 
 function renderCheckout(){

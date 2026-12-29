@@ -1143,7 +1143,7 @@ function toggleAcc(el){const body=el.nextElementSibling,open=body.classList.togg
 function addFromDetail(){const p=selectedProduct,v=selectedVariant(p);if(!v||v.available===false){$('variantError').textContent='Please choose an available option combination.';return false;}addLine(p,v);closeShade('productModal');openCart();return true;}
 function shopifyCheckoutUrl(lines){const valid=lines.filter(x=>x&&x.variantId&&x.qty>0);if(!valid.length)return '';return 'https://laceandluxedelicates.com/cart/'+valid.map(x=>String(x.variantId)+':'+String(x.qty)).join(',')+'?checkout';}
 function buyNow(){const v=selectedVariant(selectedProduct);if(!v||v.available===false){$('variantError').textContent='Please choose an available option combination.';return;}window.location.href=shopifyCheckoutUrl([{variantId:v.id,qty:1}]);}
-function addLine(p,variant){const detail=(p.options||[]).map((o,i)=>variant['option'+(i+1)]||'').filter(Boolean).join(' · ')||(variant.title||'Default');const key=String(variant.id),found=cart.find(x=>String(x.variantId||'')===key);if(found)found.qty++;else cart.push({key,variantId:variant.id,id:p.id,name:p.name,price:Number(variant.price)||p.price,size:detail,colour:detail,qty:1,img:p.img});saveCart();updateBagCount();renderCart();showToast(p.name+' added to your cart');}
+function addLine(p,variant){const detail=(p.options||[]).map((o,i)=>variant['option'+(i+1)]||'').filter(Boolean).join(' · ')||(variant.title||'Default');const key=String(variant.id),found=cart.find(x=>String(x.variantId||'')===key);if(found)found.qty++;else cart.push({key,variantId:variant.id,id:p.id,name:p.name,price:Number(variant.price)||p.price,size:detail,colour:'',optionsText:detail,qty:1,img:p.img});saveCart();updateBagCount();renderCart();showToast(p.name+' added to your cart');}
 
 function updateBagCount(){ $('bagCount').textContent = cartQty(); }
 
@@ -1164,7 +1164,7 @@ function renderCart(){
       <img src="${img(x.img)}" alt="${x.name}">
       <div>
         <strong>${x.name}</strong>
-        <small>${x.colour} · Size ${x.size}</small>
+        <small>${x.optionsText||x.size||x.colour}</small>
         <div class="qty">
           <button onclick="changeQty(${i},-1)" aria-label="Decrease">−</button>
           <span>${x.qty}</span>
@@ -1192,7 +1192,7 @@ function openCheckout(){
   renderCheckout();
   openShade('checkoutModal');
 }
-function checkoutCart(){const lines=cart.map(item=>{if(item.variantId)return {variantId:item.variantId,qty:item.qty};const p=PRODUCTS.find(x=>x.id===String(item.id));const v=p&&(p.variants||[]).find(x=>x.available!==false);return v?{variantId:v.id,qty:item.qty}:null;}).filter(Boolean);const url=shopifyCheckoutUrl(lines);if(!url){showToast('Please refresh the catalogue before checkout');return;}window.location.href=url;}
+function checkoutCart(){const lines=cart.map(item=>{if(item.variantId)return {variantId:item.variantId,qty:item.qty};const p=PRODUCTS.find(x=>x.id===String(item.id));const v=p&&(p.variants||[]).find(x=>x.available!==false&&(p.options||[]).every((o,i)=>{const value=x['option'+(i+1)]||'';const saved=(item.optionsText||item.size||'').split(' · ');return !saved[i]||saved[i]===value;}))||(p&&(p.variants||[]).find(x=>x.available!==false));return v?{variantId:v.id,qty:item.qty}:null;}).filter(Boolean);const url=shopifyCheckoutUrl(lines);if(!url){showToast('Please refresh the catalogue before checkout');return;}window.location.href=url;}
 
 
 function renderCheckout(){

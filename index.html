@@ -513,35 +513,34 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
  overflow:hidden;text-overflow:ellipsis;margin-left:0;font-size:10px;
 }
 
-/* Large, visibly layered category-card deck */
+/* Horizontal adaptation of JoeTech's sticky project-card deck */
 .category-section{width:100%;max-width:none;margin:54px auto 64px;padding:0 4.5%}
 .category-section .section-head{margin-bottom:28px}
 .category-slider{
- display:flex;align-items:stretch;gap:0;overflow-x:auto;overflow-y:hidden;
- padding:12px 0 28px;scroll-snap-type:x mandatory;scroll-padding-left:0;
+ display:flex;align-items:stretch;gap:24px;overflow-x:auto;overflow-y:hidden;
+ padding:12px 12% 28px 0;scroll-snap-type:x mandatory;scroll-padding-left:0;
  overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#D0A98B transparent;
- -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;cursor:grab;
+ -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;cursor:grab;isolation:isolate;
 }
 .category-slider:active{cursor:grabbing}
 .category-slider::-webkit-scrollbar{height:5px}
 .category-slider::-webkit-scrollbar-track{background:transparent}
 .category-slider::-webkit-scrollbar-thumb{background:#D0A98B;border-radius:10px}
 .cat{
- position:relative;isolation:isolate;flex:0 0 min(84%,680px);height:clamp(480px,55vw,720px);
- margin-right:-410px;overflow:hidden;background:#F0DFCE;text-align:left;
- border:6px solid #fff;box-shadow:0 16px 38px rgba(33,23,19,.16);
+ position:sticky;left:calc(var(--card-index,0)*14px);z-index:calc(10 + var(--card-index,0));
+ isolation:isolate;flex:0 0 min(86%,900px);height:clamp(500px,58vw,740px);
+ margin:0;overflow:hidden;background:#F0DFCE;text-align:left;
+ border:6px solid #fff;border-radius:3px;box-shadow:0 16px 38px rgba(33,23,19,.16);
  scroll-snap-align:start;transition:transform .48s cubic-bezier(.2,.75,.25,1),box-shadow .48s,border-color .48s;
 }
-.cat:first-child{margin-left:0;z-index:1}
-.cat:not(:first-child){z-index:2}
-.cat:hover,.cat:focus-visible{z-index:10;transform:translateY(-12px) scale(1.025);box-shadow:0 26px 54px rgba(33,23,19,.26);border-color:#F0DFCE;outline:none}
-.cat img{width:100%;height:100%;object-fit:cover;object-position:center 25%;transition:transform .75s cubic-bezier(.2,.7,.2,1),filter .55s}
-.cat:hover img,.cat:focus-visible img{transform:scale(1.065);filter:saturate(1.08)}
+.cat:hover,.cat:focus-visible{z-index:100;transform:translateY(-9px) scale(1.012);box-shadow:0 26px 54px rgba(33,23,19,.26);border-color:#F0DFCE;outline:none}
+.cat img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;transition:transform .75s cubic-bezier(.2,.7,.2,1),filter .55s}
+.cat:hover img,.cat:focus-visible img{transform:scale(1.045);filter:saturate(1.08)}
 .cat:after{display:block;content:"";position:absolute;inset:38% 0 0;background:linear-gradient(transparent,rgba(24,18,15,.76));pointer-events:none}
 .cat b{position:absolute;z-index:2;left:34px;right:24px;bottom:32px;display:block;padding:0;color:#fff;font:400 clamp(27px,3.3vw,42px) Georgia,serif;letter-spacing:.01em;text-shadow:0 2px 16px rgba(0,0,0,.3)}
-/* First card signals the layered deck continues to the right */
+/* First card hints that the horizontal deck continues */
 .cat:first-child:before{
- content:"MORE COLLECTIONS  →";position:absolute;z-index:3;right:22px;top:50%;
+ content:"SCROLL TO EXPLORE  →";position:absolute;z-index:3;right:22px;top:50%;
  transform:translateY(-50%);padding:12px 15px;
  background:rgba(255,250,245,.94);color:#493027;
  font:700 9px Arial,sans-serif;letter-spacing:.12em;
@@ -555,24 +554,28 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 .category-hint .hint-line{width:42px;height:1px;background:#A87557}
 @media(max-width:800px){
  .category-section{width:100%;margin:42px auto 50px;padding:0 4%}
- .category-slider{padding:9px 0 22px}
- .cat{flex-basis:88%;height:clamp(420px,118vw,570px);margin-right:-265px;border-width:5px}
+ .category-slider{gap:16px;padding:9px 10% 22px 0}
+ .cat{flex-basis:90%;height:clamp(430px,118vw,590px);left:calc(var(--card-index,0)*9px);border-width:5px}
  .cat b{left:23px;bottom:24px;font-size:clamp(25px,6.5vw,35px)}
  .cat:first-child:before{right:12px;padding:10px 11px;font-size:8px}
 }
 @media(max-width:420px){
- .cat{flex-basis:90%;height:440px;margin-right:-225px}
+ .category-slider{gap:12px;padding-right:8%}
+ .cat{flex-basis:92%;height:460px;left:calc(var(--card-index,0)*7px)}
 }
 @media(hover:none){
  .cat:hover{transform:none;box-shadow:0 16px 38px rgba(33,23,19,.16)}
  .cat:hover img{transform:none;filter:none}
  .cat:first-child:before{animation:categoryNudge 2.2s ease-in-out infinite}
 }
+@media(prefers-reduced-motion:reduce){
+ .cat,.cat img{transition:none}
+ .cat:first-child:before{animation:none}
+}
 @media(max-width:420px){
  .product-info>.price{font-size:11px;gap:4px}
  .product-info>.price s{font-size:9px}
 }
-
 </style>
 </head>
 <body>
@@ -988,9 +991,9 @@ function goHero(i){
    7) CATEGORY CARDS
    ========================================================================= */
 function renderCats(){
-  $('catGrid').innerHTML = TAXONOMY.map(t=>`
-    <article class="cat" onclick="setCategory('${t.key}')" role="button" tabindex="0"
-         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setCategory('${t.key}')}">
+  $('catGrid').innerHTML = TAXONOMY.map((t,i)=>`
+    <article class="cat" style="--card-index:${i}" onclick="setCategory('${t.key}')" role="button" tabindex="0"
+         aria-label="Browse ${t.label}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setCategory('${t.key}')}">
       <img src="${img(t.image)}" alt="" loading="lazy">
       <b>${t.label}</b>
     </article>`).join('');

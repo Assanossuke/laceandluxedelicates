@@ -916,7 +916,7 @@ function menuGo(cat, sub){ toggleMenu(false); setCategory(cat, sub); }
 let heroIndex = 0, heroTimer = null;
 function initHero(){
   const wrap = $('heroImgs'), dots = $('heroDots');
-  wrap.innerHTML = HERO_IMAGES.map((f,i)=>`<img src="${img(f)}" class="${i===0?'on':''}" alt="" loading="${i===0?'eager':'lazy'}">`).join('');
+  wrap.innerHTML = HERO_IMAGES.map((f,i)=>`<img src="${img(f)}" class="${i===0?'on':''}" alt="" loading="eager" decoding="async" fetchpriority="${i===0?'high':'auto'}">`).join('');
   dots.innerHTML = HERO_IMAGES.map((_,i)=>`<button class="${i===0?'on':''}" aria-label="Slide ${i+1}" onclick="goHero(${i})"></button>`).join('');
   clearInterval(heroTimer);
   heroTimer = setInterval(()=>goHero(heroIndex+1), 5500);

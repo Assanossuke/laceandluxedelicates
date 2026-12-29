@@ -630,7 +630,7 @@ let cart = JSON.parse(localStorage.getItem('ll_cart') || '[]');
 let checkoutState = { county:'', area:'', name:'', phone:'', town:'', notes:'' };
 
 const money = n => 'KSh ' + Number(n).toLocaleString('en-KE');
-const img   = f => /^https?:\\/\\//i.test(f||'') ? f : IMG_BASE + f;
+const img   = f => /^https?:\/\//i.test(f||'') ? f : IMG_BASE + f;
 const $     = id => document.getElementById(id);
 
 function saveCart(){ localStorage.setItem('ll_cart', JSON.stringify(cart)); }

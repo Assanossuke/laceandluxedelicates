@@ -107,8 +107,8 @@ img{display:block}
 .section-head p{color:var(--muted);font-size:12px;margin:0}
 
 /* ---------- categories ---------- */
-.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
-.cat{position:relative;height:220px;overflow:hidden;background:var(--panel2);cursor:pointer}
+.cats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.cat{position:relative;height:280px;overflow:hidden;background:var(--panel2);cursor:pointer;min-width:0}
 .cat img{width:100%;height:100%;object-fit:cover;object-position:center 24%;transition:.5s}
 .cat:hover img{transform:scale(1.05)}
 .cat:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82))}
@@ -280,7 +280,7 @@ img{display:block}
   .listing-top select{max-width:100%;min-width:0}
   .subcats{min-width:0}
   .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .cat{height:180px}
+  .cat{height:230px}
   .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
   .benefit{flex:1 1 100%;justify-content:flex-start;padding:12px 18px;border-right:0;border-bottom:1px solid var(--line)}
   .benefit:last-child{border-bottom:0}
@@ -296,17 +296,35 @@ img{display:block}
 }
 @media(prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 
-/* Theme switch: keeps the original palette as the default appearance. */
-body[data-theme="light"]{
-  --black:#f7f3ed; --panel:#fffdf9; --panel2:#eee7dc;
-  --gold:#9b7130; --gold2:#77551f; --rose:#a85f65;
-  --cream:#211b15; --muted:#766c60; --line:#e0d6c8; --line2:#c8b99f;
+/* Original Lace & Luxe warm-cocoa theme is the default light appearance. */
+:root{
+  --black:#fffaf5; --panel:#fffdfb; --panel2:#F0DFCE;
+  --gold:#A87557; --gold2:#493027; --rose:#A87557;
+  --cream:#211713; --muted:#76503B; --line:#D0A98B; --line2:#D0A98B;
 }
-body[data-theme="light"] .header{background:rgba(247,243,237,.96)}
-body[data-theme="light"] .hero:after{background:linear-gradient(90deg,rgba(10,9,8,.56),rgba(10,9,8,.12) 46%,rgba(10,9,8,.35))}
-body[data-theme="light"] .footer{background:#eee7dc}
-body[data-theme="light"] .co-form input,body[data-theme="light"] .co-form textarea,body[data-theme="light"] .co-form select{background:#fffdf9;color:#211b15}
-body[data-theme="light"] .announcement{color:#fffdf9}
+body{background:var(--black);color:var(--cream)}
+.header{background:rgba(255,250,245,.97)}
+.announcement{background:#211713;color:#F0DFCE}
+.footer{background:#211713;color:#F0DFCE}
+.footer a,.footer p{color:#F0DFCE}
+.co-form input,.co-form textarea,.co-form select{background:#fffdfb;color:#211713}
+.hero:after{background:linear-gradient(90deg,rgba(33,23,19,.30),rgba(33,23,19,.05) 46%,rgba(33,23,19,.22))}
+.cat{background:#F0DFCE}
+.cat:after{background:linear-gradient(transparent,rgba(33,23,19,.78))}
+.cat b{color:#fffaf5}
+body[data-theme="dark"]{
+  --black:#0a0908; --panel:#14110e; --panel2:#1a1612;
+  --gold:#c9a45d; --gold2:#e0c48b; --rose:#c98a8a;
+  --cream:#f4efe6; --muted:#a99f92; --line:#2e261d; --line2:#4a3d2a;
+}
+body[data-theme="dark"] .header{background:rgba(10,9,8,.96)}
+body[data-theme="dark"] .announcement{background:var(--gold);color:#100e0b}
+body[data-theme="dark"] .footer{background:#050505;color:var(--cream)}
+body[data-theme="dark"] .footer a,body[data-theme="dark"] .footer p{color:#a99f92}
+body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea,body[data-theme="dark"] .co-form select{background:#0c0a08;color:var(--cream)}
+body[data-theme="dark"] .hero:after{background:linear-gradient(90deg,rgba(10,9,8,.62),rgba(10,9,8,.16) 46%,rgba(10,9,8,.5))}
+body[data-theme="dark"] .cat:after{background:linear-gradient(transparent,rgba(0,0,0,.82))}
+body[data-theme="dark"] .cat b{color:var(--cream)}
 
 </style>
 </head>
@@ -1151,13 +1169,13 @@ function toggleTheme(){
   document.body.dataset.theme=next;
   localStorage.setItem('ll_theme',next);
   const button=$('themeToggle');
-  if(button){button.textContent=next==='light'?'◑':'◐';button.setAttribute('aria-label',next==='light'?'Switch to original dark appearance':'Switch to light appearance');}
+  if(button){button.textContent=next==='light'?'☾':'☀';button.setAttribute('aria-label',next==='light'?'Switch to dark theme':'Switch to light theme');button.setAttribute('title',next==='light'?'Switch to dark theme':'Switch to light theme');}
 }
 function initTheme(){
-  const saved=localStorage.getItem('ll_theme')||'dark';
+  const saved=localStorage.getItem('ll_theme')||'light';
   document.body.dataset.theme=saved;
   const button=$('themeToggle');
-  if(button){button.textContent=saved==='light'?'◑':'◐';button.setAttribute('aria-label',saved==='light'?'Switch to original dark appearance':'Switch to light appearance');}
+  if(button){button.textContent=saved==='light'?'☾':'☀';button.setAttribute('aria-label',saved==='light'?'Switch to dark theme':'Switch to light theme');button.setAttribute('title',saved==='light'?'Switch to dark theme':'Switch to light theme');}
 }
 
 /* =========================================================================

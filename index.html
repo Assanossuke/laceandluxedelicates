@@ -513,12 +513,12 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
  overflow:hidden;text-overflow:ellipsis;margin-left:0;font-size:10px;
 }
 
-/* Large overlapping category carousel */
-.category-section{width:100%;max-width:none;margin:48px auto 58px;padding:0 5%}
-.category-section .section-head{margin-bottom:26px}
+/* Large, visibly layered category-card deck */
+.category-section{width:100%;max-width:none;margin:54px auto 64px;padding:0 4.5%}
+.category-section .section-head{margin-bottom:28px}
 .category-slider{
  display:flex;align-items:stretch;gap:0;overflow-x:auto;overflow-y:hidden;
- padding:10px 0 24px 0;scroll-snap-type:x mandatory;scroll-padding-left:0;
+ padding:12px 0 28px;scroll-snap-type:x mandatory;scroll-padding-left:0;
  overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#D0A98B transparent;
  -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;cursor:grab;
 }
@@ -527,33 +527,46 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 .category-slider::-webkit-scrollbar-track{background:transparent}
 .category-slider::-webkit-scrollbar-thumb{background:#D0A98B;border-radius:10px}
 .cat{
- position:relative;isolation:isolate;flex:0 0 min(74%,520px);height:clamp(390px,46vw,590px);
- margin-right:-74px;overflow:hidden;background:#F0DFCE;text-align:left;
- border:5px solid #fff;box-shadow:0 12px 32px rgba(33,23,19,.12);
- scroll-snap-align:start;transition:transform .42s cubic-bezier(.2,.75,.25,1),box-shadow .42s,border-color .42s;
+ position:relative;isolation:isolate;flex:0 0 min(84%,680px);height:clamp(480px,55vw,720px);
+ margin-right:-410px;overflow:hidden;background:#F0DFCE;text-align:left;
+ border:6px solid #fff;box-shadow:0 16px 38px rgba(33,23,19,.16);
+ scroll-snap-align:start;transition:transform .48s cubic-bezier(.2,.75,.25,1),box-shadow .48s,border-color .48s;
 }
-.cat:first-child{margin-left:0}
-.cat:not(:first-child){margin-left:0}
-.cat:hover,.cat:focus-visible{z-index:5;transform:translateY(-9px) scale(1.015);box-shadow:0 22px 44px rgba(33,23,19,.22);border-color:#F0DFCE;outline:none}
-.cat img{width:100%;height:100%;object-fit:cover;object-position:center 25%;transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .5s}
-.cat:hover img,.cat:focus-visible img{transform:scale(1.055);filter:saturate(1.06)}
-.cat:after{display:block;content:"";position:absolute;inset:42% 0 0;background:linear-gradient(transparent,rgba(24,18,15,.72));pointer-events:none}
-.cat b{position:absolute;z-index:1;left:28px;right:20px;bottom:26px;display:block;padding:0;color:#fff;font:400 clamp(24px,3vw,36px) Georgia,serif;letter-spacing:.01em;text-shadow:0 2px 16px rgba(0,0,0,.25)}
+.cat:first-child{margin-left:0;z-index:1}
+.cat:not(:first-child){z-index:2}
+.cat:hover,.cat:focus-visible{z-index:10;transform:translateY(-12px) scale(1.025);box-shadow:0 26px 54px rgba(33,23,19,.26);border-color:#F0DFCE;outline:none}
+.cat img{width:100%;height:100%;object-fit:cover;object-position:center 25%;transition:transform .75s cubic-bezier(.2,.7,.2,1),filter .55s}
+.cat:hover img,.cat:focus-visible img{transform:scale(1.065);filter:saturate(1.08)}
+.cat:after{display:block;content:"";position:absolute;inset:38% 0 0;background:linear-gradient(transparent,rgba(24,18,15,.76));pointer-events:none}
+.cat b{position:absolute;z-index:2;left:34px;right:24px;bottom:32px;display:block;padding:0;color:#fff;font:400 clamp(27px,3.3vw,42px) Georgia,serif;letter-spacing:.01em;text-shadow:0 2px 16px rgba(0,0,0,.3)}
+/* First card signals the layered deck continues to the right */
+.cat:first-child:before{
+ content:"MORE COLLECTIONS  →";position:absolute;z-index:3;right:22px;top:50%;
+ transform:translateY(-50%);padding:12px 15px;
+ background:rgba(255,250,245,.94);color:#493027;
+ font:700 9px Arial,sans-serif;letter-spacing:.12em;
+ box-shadow:0 5px 18px rgba(0,0,0,.16);
+ animation:categoryNudge 1.8s ease-in-out infinite;
+}
+.cat:first-child:hover:before{background:#493027;color:#fff;animation:none;transform:translate(5px,-50%)}
+@keyframes categoryNudge{0%,100%{translate:0 0}50%{translate:7px 0}}
 .cat:focus-visible{outline:2px solid #493027;outline-offset:3px}
 .category-hint{display:flex;justify-content:flex-end;align-items:center;gap:9px;margin-top:0;color:#76503B;font:10px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
 .category-hint .hint-line{width:42px;height:1px;background:#A87557}
 @media(max-width:800px){
- .category-section{width:100%;margin:38px auto 46px;padding:0 5%}
- .category-slider{padding:8px 0 20px}
- .cat{flex-basis:82%;height:clamp(360px,112vw,500px);margin-right:-62px;border-width:4px}
- .cat b{left:20px;bottom:21px;font-size:clamp(23px,6vw,31px)}
+ .category-section{width:100%;margin:42px auto 50px;padding:0 4%}
+ .category-slider{padding:9px 0 22px}
+ .cat{flex-basis:88%;height:clamp(420px,118vw,570px);margin-right:-265px;border-width:5px}
+ .cat b{left:23px;bottom:24px;font-size:clamp(25px,6.5vw,35px)}
+ .cat:first-child:before{right:12px;padding:10px 11px;font-size:8px}
 }
 @media(max-width:420px){
- .cat{flex-basis:86%;height:390px;margin-right:-52px}
+ .cat{flex-basis:90%;height:440px;margin-right:-225px}
 }
 @media(hover:none){
- .cat:hover{transform:none;box-shadow:0 12px 32px rgba(33,23,19,.12)}
+ .cat:hover{transform:none;box-shadow:0 16px 38px rgba(33,23,19,.16)}
  .cat:hover img{transform:none;filter:none}
+ .cat:first-child:before{animation:categoryNudge 2.2s ease-in-out infinite}
 }
 @media(max-width:420px){
  .product-info>.price{font-size:11px;gap:4px}

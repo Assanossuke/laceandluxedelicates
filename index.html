@@ -560,7 +560,7 @@ function normalizeShopifyProduct(p){
   const mainImage=shopifyImage(p.image&&p.image.src)||images[0]||'';
   return {
     id:String(p.id), shopifyId:p.id, handle:p.handle, name:p.title, cat, sub,
-    price:Math.min(...variants.map(v=>Number(v.price)||0).filter(n=>n>0),0)||Number(p.variants?.[0]?.price)||0,
+    price:Math.min(...variants.map(v=>Number(v.price)||0).filter(n=>n>0)),
     img:mainImage, gallery:images.length?images:[mainImage],
     colors:colors.map(c=>[c,'#888',mainImage]), sizes:sizes.length?sizes:['One size'],
     variants, fit:'Select an available colour and size. Availability and pricing are read from Shopify.'
@@ -716,7 +716,7 @@ function goHero(i){
    7) CATEGORY CARDS
    ========================================================================= */
 function renderCats(){
-  $('catGrid').innerHTML = TAXONOMY.slice(0,6).map(t=>`
+  $('catGrid').innerHTML = TAXONOMY.map(t=>`
     <div class="cat" onclick="setCategory('${t.key}')" role="button" tabindex="0"
          onkeydown="if(event.key==='Enter')setCategory('${t.key}')">
       <img src="${img(t.image)}" alt="${t.key}" loading="lazy">

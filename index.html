@@ -136,9 +136,17 @@ img{display:block}
 /* ---------- products ---------- */
 .products{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 20px}
 .product{min-width:0;cursor:pointer}
-.product-image{position:relative;aspect-ratio:.8;background:var(--panel2);overflow:hidden}
-.product-image img{width:100%;height:100%;object-fit:cover;object-position:center 22%;transition:transform .45s}
-.product:hover .product-image img{transform:scale(1.04)}
+.product-image{position:relative;aspect-ratio:.8;background:var(--panel2);overflow:hidden;touch-action:pan-y}
+.product-image-track{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.product-image-track::-webkit-scrollbar{display:none}
+.product-image-track img{display:block;flex:0 0 100%;width:100%;height:100%;object-fit:cover;object-position:center 22%;scroll-snap-align:start}
+.image-nav{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:34px;border:1px solid rgba(255,255,255,.45);background:rgba(10,9,8,.55);color:#fff;font-size:23px;line-height:1;display:grid;place-items:center}
+.image-prev{left:8px}.image-next{right:8px}
+.stock-note{display:block;margin-top:8px;color:var(--rose)!important}
+.variant-group{margin-top:12px}.variant-values{display:flex;gap:8px;flex-wrap:wrap}.variant-status{font-size:11px;color:var(--muted);margin-top:14px}
+.product-detail-note{margin-top:16px;padding:12px;border:1px solid var(--line);color:var(--muted);font-size:10px;line-height:1.7}
+.thumb{width:64px;height:76px;flex:0 0 auto;padding:0;overflow:hidden;border:1px solid var(--line);background:transparent;opacity:.55}.thumb img{width:100%;height:100%;object-fit:cover}.thumb.on{opacity:1;border-color:var(--gold)}
+#buyNowButton:disabled{opacity:.45;cursor:not-allowed}
 .heart{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:rgba(10,9,8,.6);color:var(--gold2);font-size:14px;display:grid;place-items:center;transition:.2s}
 .heart:hover,.heart.on{background:var(--gold);color:#100e0b;border-color:var(--gold)}
 .dots{display:flex;justify-content:center;gap:6px;padding:9px 0}
@@ -576,6 +584,7 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
  .product-info>.price{font-size:11px;gap:4px}
  .product-info>.price s{font-size:9px}
 }
+@media(max-width:760px){.detail{grid-template-columns:1fr}.gallery{border-right:0;border-bottom:1px solid var(--line);padding:14px}.detail-copy{padding:26px 20px}.modal{margin:8px auto}.shade{padding:8px}}
 </style>
 </head>
 <body>
@@ -1071,37 +1080,23 @@ function filteredProducts(){
 }
 
 function productCard(p){
-  const g = p.gallery || [p.img];
-  const low = p.compareAt && p.compareAt > p.price;
-  return `
-  <article class="product">
-    <div class="product-image" onclick="openProduct('${p.id}')">
-      <img src="${img(p.img)}" alt="${p.name}" loading="lazy">
-      <button class="heart" aria-label="Save to wishlist"
-        onclick="event.stopPropagation();this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥':'♡';showToast('Saved to wishlist')">♡</button>
-    </div>
-    <div class="dots">${g.map((_,i)=>`<button class="${i===0?'on':''}" aria-label="Image ${i+1}"
-      onclick="event.stopPropagation();flipCard(this.closest('.product'),'${p.id}',${i})"></button>`).join('')}</div>
-    <div class="product-info">
-      <small>${p.cat}${p.sub?' · '+p.sub:''}</small>
-      <h3>${p.name}</h3>
-      <div class="price">${money(p.price)}${low?`<s>${money(p.compareAt)}</s>`:''}</div>
-      <div class="swatches">${(p.colors||[]).map(c=>`<span class="swatch" style="background:${c[1]}" title="${c[0]}"></span>`).join('')}</div>
-      <div class="actions">
-        <button onclick="event.stopPropagation();openProduct('${p.id}')">Add to bag</button>
-        <button onclick="event.stopPropagation();openProduct('${p.id}')">View</button>
-      </div>
-    </div>
-  </article>`;
+  const g=(p.gallery||[p.img]).filter(Boolean);
+  const available=(p.variants||[]).filter(v=>v.available!==false);
+  return '<article class="product">'+
+    '<div class="product-image" onclick="openProduct(\''+p.id+'\')">'+
+      '<div class="product-image-track" data-product-id="'+p.id+'">'+g.map((src,i)=>'<img src="'+img(src)+'" alt="'+p.name+' — image '+(i+1)+'" loading="'+(i===0?'eager':'lazy')+'">').join('')+'</div>'+
+      (g.length>1?'<button class="image-nav image-prev" aria-label="Previous image" onclick="event.stopPropagation();moveCardImage(this,-1)">‹</button><button class="image-nav image-next" aria-label="Next image" onclick="event.stopPropagation();moveCardImage(this,1)">›</button>':'')+
+      '<button class="heart" aria-label="Add '+p.name+' to cart" title="Add to cart" onclick="event.stopPropagation();quickAddToCart(\''+p.id+'\')">♡</button>'+
+    '</div>'+(g.length>1?'<div class="dots">'+g.map((_,i)=>'<button class="'+(i===0?'on':'')+'" aria-label="Show image '+(i+1)+'" onclick="event.stopPropagation();goCardImage(this,'+i+')"></button>').join('')+'</div>':'')+
+    '<div class="product-info"><small>'+p.cat+(p.sub?' · '+p.sub:'')+'</small><h3>'+p.name+'</h3><div class="price">'+money(p.price)+'</div>'+
+    '<div class="swatches">'+(p.colors||[]).map(c=>'<span class="swatch" style="background:'+c[1]+'" title="'+c[0]+'"></span>').join('')+'</div>'+
+    '<div class="actions"><button onclick="event.stopPropagation();openProduct(\''+p.id+'\')">Buy now</button><button onclick="event.stopPropagation();openProduct(\''+p.id+'\')">View details</button></div>'+(available.length?'':'<small class="stock-note">Currently unavailable</small>')+'</div></article>';
 }
-
-function flipCard(card, id, i){
-  const p = PRODUCTS.find(x=>x.id===id);
-  const g = p.gallery || [p.img];
-  const idx = (i + g.length) % g.length;
-  card.querySelector('.product-image img').src = img(g[idx]);
-  card.querySelectorAll('.dots button').forEach((b,n)=>b.classList.toggle('on', n===idx));
-}
+function cardTrack(el){return el&&el.querySelector('.product-image-track');}
+function moveCardImage(button,delta){const track=cardTrack(button.closest('.product-image'));if(track)track.scrollBy({left:delta*track.clientWidth,behavior:'smooth'});}
+function goCardImage(button,index){const card=button.closest('.product'),track=cardTrack(card);if(!track)return;track.scrollTo({left:index*track.clientWidth,behavior:'smooth'});card.querySelectorAll('.dots button').forEach((d,i)=>d.classList.toggle('on',i===index));}
+function syncCardDots(track){const card=track.closest('.product');if(!card)return;const i=Math.round(track.scrollLeft/(track.clientWidth||1));card.querySelectorAll('.dots button').forEach((d,n)=>d.classList.toggle('on',n===i));}
+function quickAddToCart(id){const p=PRODUCTS.find(x=>x.id===String(id));if(!p)return;const v=(p.variants||[]).find(x=>x.available!==false);if(!v){showToast('This item is currently unavailable');return;}addLine(p,v);}
 
 function render(){
   renderSide(); renderSubcats(); renderSizeFilter(); renderPriceFilter();
@@ -1121,114 +1116,39 @@ function render(){
    9) PRODUCT DETAIL
    ========================================================================= */
 function openProduct(id){
-  selectedProduct = PRODUCTS.find(p=>p.id===id);
-  if (!selectedProduct) return;
-  photoIndex = 0;
-  activeGallery = selectedProduct.gallery || [selectedProduct.img];
-  renderDetail();
-  openShade('productModal');
+  selectedProduct=PRODUCTS.find(p=>p.id===String(id));if(!selectedProduct)return;
+  photoIndex=0;activeGallery=(selectedProduct.gallery||[selectedProduct.img]).filter(Boolean);
+  const first=(selectedProduct.variants||[]).find(v=>v.available!==false)||(selectedProduct.variants||[])[0];
+  selectedVariantOptions={};(selectedProduct.options||[]).forEach((o,i)=>{if(first)selectedVariantOptions[i]=first['option'+(i+1)]||'';});
+  renderDetail();openShade('productModal');
 }
-
+function escapeProductText(value){return String(value||'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));}
+function plainProductDescription(html){const node=document.createElement('div');node.innerHTML=String(html||'');return (node.textContent||node.innerText||'').replace(/\\s+/g,' ').trim();}
+function selectedVariant(p){return (p.variants||[]).find(v=>(p.options||[]).every((o,i)=>(v['option'+(i+1)]||'')===(selectedVariantOptions[i]||'')));}
+function variantCanBeSelected(index,value){const p=selectedProduct;return (p.variants||[]).some(v=>v.available!==false&&(p.options||[]).every((o,i)=>i===index?(v['option'+(i+1)]||'')===value:(selectedVariantOptions[i]||'')===(v['option'+(i+1)]||'')));}
+function renderVariantOptions(){
+ const p=selectedProduct,groups=(p.options||[]).filter(o=>Array.isArray(o.values)&&o.values.length>1);
+ $('variantOptions').innerHTML=groups.map(o=>{const index=p.options.indexOf(o),current=selectedVariantOptions[index]||'';return '<div class="variant-group"><div class="label"><span>'+escapeProductText(o.name)+'</span><b>'+escapeProductText(current||'Choose an option')+'</b></div><div class="variant-values">'+o.values.map(value=>'<button class="size '+(current===value?'on':'')+'" '+(variantCanBeSelected(index,value)?'':'disabled')+' onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')">'+escapeProductText(value)+'</button>').join('')+'</div></div>';}).join('');
+ const v=selectedVariant(p);$('detailPrice').textContent=money(v?Number(v.price)||0:p.price);$('detailAvailability').textContent=v?(v.available===false?'Sold out':'Available to order'):'Select an available combination';$('buyNowButton').disabled=!v||v.available===false;
+}
+function pickVariantOption(index,encoded){const value=decodeURIComponent(encoded);selectedVariantOptions[index]=value;const p=selectedProduct;const match=(p.variants||[]).find(v=>v.available!==false&&(p.options||[]).every((o,i)=>i===index?(v['option'+(i+1)]||'')===value:(selectedVariantOptions[i]||'')===(v['option'+(i+1)]||'')));if(match)(p.options||[]).forEach((o,i)=>selectedVariantOptions[i]=match['option'+(i+1)]||'');renderVariantOptions();}
 function renderDetail(){
-  const p = selectedProduct;
-  const low = p.compareAt && p.compareAt > p.price;
-  $('detailContent').innerHTML = `
-  <div class="detail">
-    <div class="gallery">
-      <div class="main-photo">
-        <img id="mainPhoto" src="${img(activeGallery[photoIndex])}" alt="${p.name}">
-        <button class="arrow prev" onclick="movePhoto(-1)" aria-label="Previous photo">Prev</button>
-        <button class="arrow next" onclick="movePhoto(1)" aria-label="Next photo">Next</button>
-      </div>
-      <div class="thumbs">${activeGallery.map((f,i)=>`
-        <img src="${img(f)}" class="${i===photoIndex?'on':''}" alt=""
-             onclick="photoIndex=${i};refreshPhoto()">`).join('')}
-      </div>
-    </div>
-    <div class="detail-copy">
-      <div class="eyebrow">${p.cat}${p.sub?' · '+p.sub:''}</div>
-      <h2>${p.name}</h2>
-      <div class="stars">★★★★★ <small>Customer favourite</small></div>
-      <div class="price">${money(p.price)}${low?`<s>${money(p.compareAt)}</s>`:''}</div>
-      <p class="fit-note">${p.fit || 'A beautiful everyday essential, selected for its soft feel and considered details.'}</p>
-
-      <div class="label"><span>Colour</span><b id="colourName">${(p.colors||[['Default','#888']])[0][0]}</b></div>
-      <div class="colours" id="colourOptions">
-        ${(p.colors||[]).map((c,i)=>`
-          <button class="colour ${i===0?'on':''}" style="background:${c[1]}" title="${c[0]}"
-            onclick="pickColour(${i})" aria-label="${c[0]}"></button>`).join('')}
-      </div>
-
-      <div class="label"><span>Select size</span><b id="sizeName">Choose your size</b></div>
-      <div class="sizes" id="sizeOptions">
-        ${(p.sizes||['One size']).map(s=>`
-          <button class="size" onclick="pickSize(this,'${s}')">${s}</button>`).join('')}
-      </div>
-      <div class="err" id="variantError"></div>
-
-      <button class="btn wide" style="margin-top:16px" onclick="addFromDetail()">Add to bag</button>
-      <button class="btn ghost wide" style="margin-top:8px" onclick="buyNow()">Buy now</button>
-
-      <div style="margin-top:26px">
-        <div class="acc" onclick="toggleAcc(this)">Product details <span>＋</span></div>
-        <div class="acc-body">Delicate lace with soft-touch lining. Hand wash cold, lay flat to dry. Model wears size S.</div>
-        <div class="acc" onclick="toggleAcc(this)">Delivery &amp; discreet packaging <span>＋</span></div>
-        <div class="acc-body">Plain outer packaging with no product description. Dispatched from Nairobi within 24–48 hours. Delivery fee confirmed based on your county at checkout.</div>
-        <div class="acc" onclick="toggleAcc(this)">Size &amp; fit guide <span>＋</span></div>
-        <div class="acc-body">${p.fit || 'True to size.'} If you are between sizes we recommend sizing up. Contact us on WhatsApp for personal fit advice.</div>
-      </div>
-    </div>
-  </div>`;
-  pickColour(0, true);
+ const p=selectedProduct,description=plainProductDescription(p.description);
+ $('detailContent').innerHTML='<div class="detail"><div class="gallery"><div class="main-photo"><img id="mainPhoto" src="'+img(activeGallery[photoIndex])+'" alt="'+escapeProductText(p.name)+'"><button class="arrow prev" onclick="movePhoto(-1)" aria-label="Previous photo">‹</button><button class="arrow next" onclick="movePhoto(1)" aria-label="Next photo">›</button></div><div class="thumbs">'+activeGallery.map((f,i)=>'<button class="thumb '+(i===photoIndex?'on':'')+'" onclick="photoIndex='+i+';refreshPhoto()" aria-label="View image '+(i+1)+'"><img src="'+img(f)+'" alt=""></button>').join('')+'</div></div>'+
+ '<div class="detail-copy"><div class="eyebrow">'+escapeProductText(p.cat)+(p.sub?' · '+escapeProductText(p.sub):'')+'</div><h2>'+escapeProductText(p.name)+'</h2><div class="price" id="detailPrice">'+money(p.price)+'</div><p class="fit-note">'+escapeProductText(description||'Choose from the available options below.')+'</p>'+
+ '<div id="variantOptions"></div><div class="variant-status" id="detailAvailability" aria-live="polite"></div><div class="err" id="variantError" aria-live="polite"></div><button class="btn wide" id="buyNowButton" style="margin-top:16px" onclick="buyNow()">Buy now</button><button class="btn ghost wide" style="margin-top:8px" onclick="addFromDetail()">Add to cart</button>'+
+ '<div class="product-detail-note">Secure payment is completed through Shopify. Buy Now purchases this selected item separately from your shopping bag.</div><div class="detail-accordions"><div class="acc" onclick="toggleAcc(this)">Product information <span>＋</span></div><div class="acc-body">'+escapeProductText(description||'No additional product description has been supplied.')+'</div><div class="acc" onclick="toggleAcc(this)">Delivery &amp; packaging <span>＋</span></div><div class="acc-body">Delivery options and fees are confirmed during Shopify checkout.</div></div></div></div>';
+ renderVariantOptions();
 }
 
-function refreshPhoto(){
-  $('mainPhoto').src = img(activeGallery[photoIndex]);
-  document.querySelectorAll('.thumbs img').forEach((el,i)=>el.classList.toggle('on', i===photoIndex));
-}
-function movePhoto(n){ photoIndex = (photoIndex + n + activeGallery.length) % activeGallery.length; refreshPhoto(); }
-function pickColour(i, silent){
-  const p = selectedProduct; const c = (p.colors || [])[i]; if (!c) return;
-  document.querySelectorAll('#colourOptions .colour').forEach((el,n)=>el.classList.toggle('on', n===i));
-  $('colourName').textContent = c[0];
-  if (c[2] && !activeGallery.includes(c[2])) activeGallery = [c[2], ...activeGallery];
-  photoIndex = 0; refreshPhoto();
-  if (!silent) $('variantError').textContent = '';
-}
-function pickSize(btn, s){
-  document.querySelectorAll('#sizeOptions .size').forEach(b=>b.classList.toggle('on', b===btn));
-  $('sizeName').textContent = s; $('variantError').textContent = '';
-}
-function toggleAcc(el){
-  const body = el.nextElementSibling;
-  const open = body.classList.toggle('open');
-  el.querySelector('span').textContent = open ? '−' : '＋';
-}
+function refreshPhoto(){$('mainPhoto').src=img(activeGallery[photoIndex]);document.querySelectorAll('.thumbs .thumb').forEach((el,i)=>el.classList.toggle('on',i===photoIndex));}
+function movePhoto(n){photoIndex=(photoIndex+n+activeGallery.length)%activeGallery.length;refreshPhoto();}
+function toggleAcc(el){const body=el.nextElementSibling,open=body.classList.toggle('open');el.querySelector('span').textContent=open?'−':'＋';}
+function addFromDetail(){const p=selectedProduct,v=selectedVariant(p);if(!v||v.available===false){$('variantError').textContent='Please choose an available option combination.';return false;}addLine(p,v);closeShade('productModal');openCart();return true;}
+function shopifyCheckoutUrl(lines){const valid=lines.filter(x=>x&&x.variantId&&x.qty>0);if(!valid.length)return '';return 'https://laceandluxedelicates.com/cart/'+valid.map(x=>String(x.variantId)+':'+String(x.qty)).join(',')+'?checkout';}
+function buyNow(){const v=selectedVariant(selectedProduct);if(!v||v.available===false){$('variantError').textContent='Please choose an available option combination.';return;}window.location.href=shopifyCheckoutUrl([{variantId:v.id,qty:1}]);}
+function addLine(p,variant){const detail=(p.options||[]).map((o,i)=>variant['option'+(i+1)]||'').filter(Boolean).join(' · ')||(variant.title||'Default');const key=String(variant.id),found=cart.find(x=>String(x.variantId||'')===key);if(found)found.qty++;else cart.push({key,variantId:variant.id,id:p.id,name:p.name,price:Number(variant.price)||p.price,size:detail,colour:detail,qty:1,img:p.img});saveCart();updateBagCount();renderCart();showToast(p.name+' added to your cart');}
 
-function addFromDetail(){
-  const p = selectedProduct;
-  const size = document.querySelector('#sizeOptions .size.on')?.textContent;
-  if (!size){ $('variantError').textContent = 'Please select a size before continuing.'; return false; }
-  const colour = $('colourName').textContent;
-  addLine(p, size, colour);
-  closeShade('productModal');
-  openCart();
-  return true;
-}
-function buyNow(){ if (addFromDetail()) { closeCart(); openCheckout(); } }
-
-function addLine(p, size, colour){
-  const key = `${p.id}|${size}|${colour}`;
-  const found = cart.find(x=>x.key===key);
-  if (found) found.qty++;
-  else {
-    const col = (p.colors||[]).find(c=>c[0]===colour);
-    cart.push({ key, id:p.id, name:p.name, price:p.price, size, colour, qty:1,
-                img: (col && col[2]) || p.img });
-  }
-  saveCart(); updateBagCount(); renderCart();
-  showToast(`${p.name} added to your bag`);
-}
 function updateBagCount(){ $('bagCount').textContent = cartQty(); }
 
 /* =========================================================================
@@ -1260,7 +1180,7 @@ function renderCart(){
     </div>`).join('');
   foot.innerHTML = `
     <div class="cart-total"><span>Subtotal</span><b>${money(cartTotal())}</b></div>
-    <button class="btn wide" onclick="openCheckout()">Proceed to checkout</button>
+    <button class="btn wide" onclick="checkoutCart()">Proceed to Shopify checkout</button>
     <p class="cart-note">Delivery fee is calculated from your county at checkout. Discreet packaging on every order.</p>`;
 }
 
@@ -1276,6 +1196,8 @@ function openCheckout(){
   renderCheckout();
   openShade('checkoutModal');
 }
+function checkoutCart(){const lines=cart.map(item=>{if(item.variantId)return {variantId:item.variantId,qty:item.qty};const p=PRODUCTS.find(x=>x.id===String(item.id));const v=p&&(p.variants||[]).find(x=>x.available!==false);return v?{variantId:v.id,qty:item.qty}:null;}).filter(Boolean);const url=shopifyCheckoutUrl(lines);if(!url){showToast('Please refresh the catalogue before checkout');return;}window.location.href=url;}
+
 
 function renderCheckout(){
   const subtotal = cartTotal();

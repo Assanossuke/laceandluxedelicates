@@ -15,8 +15,10 @@
   --cream:#f4efe6; --muted:#a99f92; --line:#2e261d; --line2:#4a3d2a;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--black);color:var(--cream);font-family:Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;max-width:100%;overflow-x:clip}
+body{margin:0;max-width:100%;overflow-x:clip;background:var(--black);color:var(--cream);font-family:Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+img,svg,video,canvas{max-width:100%}
+main,section,header,footer,.section,.shop,.listing,.listing-main{min-width:0;max-width:100%}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer}
 img{display:block}
@@ -92,9 +94,8 @@ img{display:block}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 
 /* ---------- benefits ---------- */
-.benefits{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--panel2)}
-.benefits::-webkit-scrollbar{display:none}
-.benefit{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:16px 26px;border-right:1px solid var(--line);font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:#cfc5b6}
+.benefits{display:flex;flex-wrap:wrap;overflow:visible;border-bottom:1px solid var(--line);background:var(--panel2)}
+.benefit{flex:1 1 220px;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 18px;border-right:1px solid var(--line);font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:#cfc5b6}
 .benefit:last-child{border-right:0}
 .benefit svg{width:21px;height:21px;fill:none;stroke:var(--gold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
@@ -258,7 +259,7 @@ img{display:block}
 @media(max-width:1000px){
   .shop{grid-template-columns:1fr}
   .sidebar{border-right:0;border-bottom:1px solid var(--line);padding:0 0 18px}
-  .sidebar .side-links{display:flex;gap:16px;overflow:auto}
+  .sidebar .side-links{display:flex;flex-wrap:wrap;gap:10px 16px;overflow:visible;min-width:0}
   .side-link{white-space:nowrap;width:auto;padding:6px 0}
   .products{grid-template-columns:repeat(2,1fr);gap:22px 14px}
   .cats{grid-template-columns:repeat(3,1fr)}
@@ -274,10 +275,15 @@ img{display:block}
   .hero{height:clamp(480px,78vh,640px)}
   .hero-inner{padding:0 7%}
   .hero h1{font-size:clamp(38px,10vw,58px)}
-  .section{padding:42px 16px}
-  .cats{grid-template-columns:repeat(2,1fr);gap:9px}
+  .section{padding:42px 16px;min-width:0}
+  .listing-top{flex-wrap:wrap;align-items:center}
+  .listing-top select{max-width:100%;min-width:0}
+  .subcats{min-width:0}
+  .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .cat{height:180px}
-  .products{grid-template-columns:repeat(2,1fr);gap:18px 10px}
+  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
+  .benefit{flex:1 1 100%;justify-content:flex-start;padding:12px 18px;border-right:0;border-bottom:1px solid var(--line)}
+  .benefit:last-child{border-bottom:0}
   .product-info h3{font-size:17px}
   .detail-copy{padding:26px 20px}
   .gallery{padding:14px}
@@ -289,6 +295,19 @@ img{display:block}
   .wa{padding:0 14px}
 }
 @media(prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+
+/* Theme switch: keeps the original palette as the default appearance. */
+body[data-theme="light"]{
+  --black:#f7f3ed; --panel:#fffdf9; --panel2:#eee7dc;
+  --gold:#9b7130; --gold2:#77551f; --rose:#a85f65;
+  --cream:#211b15; --muted:#766c60; --line:#e0d6c8; --line2:#c8b99f;
+}
+body[data-theme="light"] .header{background:rgba(247,243,237,.96)}
+body[data-theme="light"] .hero:after{background:linear-gradient(90deg,rgba(10,9,8,.56),rgba(10,9,8,.12) 46%,rgba(10,9,8,.35))}
+body[data-theme="light"] .footer{background:#eee7dc}
+body[data-theme="light"] .co-form input,body[data-theme="light"] .co-form textarea,body[data-theme="light"] .co-form select{background:#fffdf9;color:#211b15}
+body[data-theme="light"] .announcement{color:#fffdf9}
+
 </style>
 </head>
 <body>
@@ -310,6 +329,7 @@ img{display:block}
     <nav class="nav" id="mainNav" aria-label="Primary"></nav>
 
     <div class="icons">
+      <button class="icon" id="themeToggle" aria-label="Switch colour theme" title="Switch colour theme" onclick="toggleTheme()">◐</button>
       <button class="icon" aria-label="Search" onclick="openSearch()">
         <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
       </button>
@@ -480,100 +500,93 @@ img{display:block}
    1) TAXONOMY — the VS-style category tree (6 top-level + styles per cat)
    ========================================================================= */
 const TAXONOMY = [
-  { key:'Bras', label:'BRAS', image:'1128120833F6_OM_F.jpg',
-    columns:[
-      { title:'STYLES', links:['Push-Up','Lightly Lined','T-Shirt','Balconette','Unlined','Full Coverage','Wireless','Comfort','Strapless','Bralettes','Sports Bras'] },
-      { title:'MATCHING SETS', links:['Bras + Panties','Bras + Thongs','Everyday Sets'] },
-      { title:'SPECIALTY', links:['Adaptive','Nursing','Mastectomy','Outfitting Solutions'] },
-      { title:'BRA EDUCATION', links:['Bra Fit Guide','How To Measure'] }
-    ] },
-  { key:'Panties', label:'PANTIES', image:'112953881GGU_OM_F.jpg',
-    columns:[
-      { title:'STYLES', links:['Thongs','Brazilian','Bikinis','Briefs','Cheeky','High-Leg','Seamless','Boyshort','Control','Lace'] },
-      { title:'MATCHING SETS', links:['Panties + Bras','Multi-Packs'] },
-      { title:'SHOP BY FIT', links:['Everyday','No-Show','Comfy','Sexy'] }
-    ] },
-  { key:'Sleep', label:'SLEEP', image:'112905452Y5L_OM_F.jpg',
-    columns:[
-      { title:'STYLES', links:['Sleep Sets','Chemises','Babydolls','Robes','Nightshirts','Pajama Sets','Satin','Loungewear'] },
-      { title:'BY FABRIC', links:['Satin','Modal','Cotton','Lace'] }
-    ] },
-  { key:'Lingerie', label:'LINGERIE', image:'112761932Y5L_OM_F.jpg',
-    columns:[
-      { title:'STYLES', links:['Bodysuits','Teddies','Corsets','Garter Sets','Slips','Robes','Matching Sets'] },
-      { title:'SHOP BY MOOD', links:['Romantic','Bold','Everyday Luxe'] }
-    ] },
-  { key:'Sport & Lounge', label:'SPORT & LOUNGE', image:'1125874354A2_OM_F.jpg',
-    columns:[
-      { title:'STYLES', links:['Sports Bras','Leggings','Bike Shorts','Joggers','Lounge Sets','Tops'] },
-      { title:'SHOP BY ACTIVITY', links:['Gym','Yoga','Rest Day'] }
-    ] },
-  { key:'Beauty', label:'BEAUTY', image:'112601157W7K_OM_F.jpg',
-    columns:[
-      { title:'SHOP', links:['Mists','Lotions','Body Oils','Fragrance Sets'] },
-      { title:'GIFTING', links:['Gift Sets','Under KSh 2,500'] }
-    ] },
-  { key:'Swimwear', label:'SWIMWEAR', image:'1130447772Q4_OM_F.jpg',
-    columns:[
-      { title:'STYLES', links:['Bikinis','One-Piece','Cover-Ups','Sarongs'] },
-      { title:'SHOP BY FIT', links:['Push-Up','Coverage','High-Waist'] }
-    ] }
+  { key:'Bras', label:'BRAS', image:'1128120833F6_OM_F.jpg', columns:[
+    {title:'STYLES',links:['Push-up Bras','Lightly Lined Bras','T-Shirt Bras','Balconette Bras','Unlined Bras','Full Coverage Bras','Wireless Bras','Comfort Bras','Strapless & Backless Bras','Bralettes','Sports Bras','Nursing Bras','Mastectomy Bras','Adaptive Bras','Corset Tops','Outfitting Solutions']}
+  ]},
+  { key:'Panties', label:'PANTIES', image:'112953881GGU_OM_F.jpg', columns:[
+    {title:'STYLES',links:['Thongs & V-Strings','Brazilian Panties','Cheekies & Cheekinis','Bikinis','Briefs','Hiphuggers','High-Waist & High-Leg','Boyshorts','Garters & Hosiery','Shapewear','Adaptive Bras & Panties','Panty Packs']}
+  ]},
+  { key:'Sleepwear', label:'SLEEPWEAR', image:'112905452Y5L_OM_F.jpg', columns:[
+    {title:'STYLES',links:['Pajama Sets','Robes & Slippers','Sleepshirts','Sleep Separates','Slip Dresses','Cami Sets','Signature Satin','SoSoft Modal','Cotton','CozyFlannel']}
+  ]},
+  { key:'Swimwear', label:'SWIMWEAR', image:'1130447772Q4_OM_F.jpg', columns:[
+    {title:'STYLES',links:['Swim & Cover-Ups']}
+  ]},
+  { key:'Lingerie', label:'LINGERIE', image:'112761932Y5L_OM_F.jpg', columns:[
+    {title:'STYLES',links:['Matching Bra & Panty Sets','Teddies & Bodysuits','Babydolls','Slip Dresses','Robes','Corsets']}
+  ]},
+  { key:'Mens Underwear', label:"MEN'S UNDERWEAR", image:'1125874354A2_OM_F.jpg', columns:[
+    {title:'STYLES',links:['Boxers']}
+  ]},
+  { key:'BDSM Kit', label:'BDSM KIT', image:'112601157W7K_OM_F.jpg', columns:[
+    {title:'STYLES',links:['BDSM Accessories']}
+  ]}
 ];
 
 /* =========================================================================
    2) PRODUCTS — sample data using the new cat + sub keys.
       Replace this array with the Shopify export when ready.
    ========================================================================= */
-const PRODUCTS = [
-  {id:'lace-balconette-bra', name:'Lace Balconette Bra', cat:'Bras', sub:'Balconette', price:3450, compareAt:3900,
-   img:'1128120833F6_OM_F.jpg', gallery:['1128120833F6_OM_F.jpg','1128120833F6_OF_F.jpg','1129377454A2_OF_DET.jpg'],
-   colors:[['Espresso','#49352f','1128120833F6_OM_F.jpg'],['Ivory','#eee4d9','1128120895D1_OF_F.jpg'],['Black','#171515','1129377454A2_OM_S.jpg']],
-   sizes:['32B','34B','36B','34C','36C','38C'], fit:'True to size — band runs snug.'},
-  {id:'everyday-soft-cup-bra', name:'Everyday Soft Cup Bra', cat:'Bras', sub:'Wireless', price:2950,
-   img:'112601157W7K_OM_F.jpg', gallery:['112601157W7K_OM_F.jpg','112601157W7K_OM_B.jpg'],
-   colors:[['Blush','#dba6a5','112601157W7K_OM_F.jpg'],['Ivory','#eee4d9','1128120895D1_OF_F.jpg']],
-   sizes:['XS','S','M','L','XL'], fit:'True to size.'},
-  {id:'delicate-lace-thong', name:'Delicate Lace Thong', cat:'Panties', sub:'Thongs', price:1850,
-   img:'1128442499S3_OM_F.jpg', gallery:['1128442499S3_OM_F.jpg','1128442499S3_OM_B.jpg','1128442499S3_OF_F.jpg'],
-   colors:[['Rose','#c77e91','1128442499S3_OM_F.jpg'],['Ivory','#eee4d9','1128440334Y5_OM_F.jpg'],['Black','#171515','112903167N8Q_OM_F.jpg']],
-   sizes:['XS','S','M','L','XL']},
-  {id:'scalloped-lace-brief', name:'Scalloped Lace Brief', cat:'Panties', sub:'Briefs', price:2200,
-   img:'112953881GGU_OM_F.jpg', gallery:['112953881GGU_OM_F.jpg','1129538854A2_OM_F.jpg'],
-   colors:[['Pink','#dca2b6','112953881GGU_OM_F.jpg'],['Black','#171515','1129538854A2_OM_F.jpg'],['Green','#3d5b4b','112533012Y5L_OF_F.jpg']],
-   sizes:['XS','S','M','L','XL']},
-  {id:'lace-babydoll-set', name:'Lace Babydoll Set', cat:'Lingerie', sub:'Babydolls', price:4250,
-   img:'112761932Y5L_OM_F.jpg', gallery:['112761932Y5L_OM_F.jpg','112761932Y5L_OM_B.jpg'],
-   colors:[['Emerald','#174b3d','112761932Y5L_OM_F.jpg'],['Burgundy','#68252f','112905452Y5L_OM_F.jpg']],
-   sizes:['XS','S','M','L','XL'], fit:'Flowy — size down for a closer fit.'},
-  {id:'satin-lace-chemise', name:'Satin & Lace Chemise', cat:'Sleep', sub:'Chemises', price:3950,
-   img:'112905452Y5L_OM_F.jpg', gallery:['112905452Y5L_OM_F.jpg','112905452Y5L_OM_S.jpg'],
-   colors:[['Burgundy','#68252f','112905452Y5L_OM_F.jpg'],['Emerald','#174b3d','112761932Y5L_OM_F.jpg']],
-   sizes:['S','M','L','XL']},
-  {id:'tropical-triangle-set', name:'Tropical Triangle Set', cat:'Swimwear', sub:'Bikinis', price:3650,
-   img:'1130447772Q4_OM_F.jpg', gallery:['1130447772Q4_OM_F.jpg','1130447772Q4_OF_DET.jpg','1130447754A2_OF_DET.jpg'],
-   colors:[['Coral','#d74a4b','1130447772Q4_OM_F.jpg'],['Red','#ad172b','1129597886Q4_OM_F.jpg']],
-   sizes:['XS','S','M','L','XL']},
-  {id:'sheer-lace-bodysuit', name:'Sheer Lace Bodysuit', cat:'Lingerie', sub:'Bodysuits', price:4500,
-   img:'1128591854A2_OM_S.jpg', gallery:['1128591854A2_OM_S.jpg','1128591854A2_OM_S_ALT.jpg'],
-   colors:[['Black','#171515','1128591854A2_OM_S.jpg']],
-   sizes:['XS','S','M','L','XL'], fit:'True to size, high stretch.'},
-  {id:'sheer-hold-up-stockings', name:'Sheer Hold-Up Stockings', cat:'Lingerie', sub:'Matching Sets', price:2500,
-   img:'1125874354A2_OM_F.jpg', gallery:['1125874354A2_OM_F.jpg','1125874354A2_OM_B.jpg'],
-   colors:[['Black','#171515','1125874354A2_OM_F.jpg']],
-   sizes:['S/M','L/XL']},
-  {id:'satin-lace-sleepwear', name:'Satin Lace Sleepwear', cat:'Sleep', sub:'Sleep Sets', price:4250,
-   img:'112905452Y5L_OM_F.jpg', gallery:['112905452Y5L_OM_F.jpg','112905452Y5L_OM_S.jpg'],
-   colors:[['Burgundy','#68252f','112905452Y5L_OM_F.jpg'],['Espresso','#493027','112761932Y5L_OM_F.jpg']],
-   sizes:['S','M','L','XL'], fit:'Relaxed — true to size.'},
-  {id:'comfy-lounge-set', name:'Comfy Lounge Set', cat:'Sport & Lounge', sub:'Lounge Sets', price:3800,
-   img:'1125874354A2_OM_F.jpg', gallery:['1125874354A2_OM_F.jpg','1125874354A2_OM_B.jpg'],
-   colors:[['Black','#171515','1125874354A2_OM_F.jpg'],['Espresso','#493027','112761932Y5L_OM_F.jpg']],
-   sizes:['XS','S','M','L','XL']},
-  {id:'silk-body-oil', name:'Silk Body Oil', cat:'Beauty', sub:'Body Oils', price:1900,
-   img:'112601157W7K_OM_F.jpg', gallery:['112601157W7K_OM_F.jpg'],
-   colors:[['Amber','#b98a5a','112601157W7K_OM_F.jpg']],
-   sizes:['100ml','200ml']}
-];
+let PRODUCTS = [];
+const SHOPIFY_PRODUCTS_URL = 'https://0aarp7-n1.myshopify.com/products.json?limit=250';
+
+function classifyShopifyProduct(product){
+  const title=(product.title||'').toLowerCase();
+  const body=(product.body_html||'').replace(/<[^>]*>/g,' ').toLowerCase();
+  const text=title+' '+body;
+  const has=(...terms)=>terms.some(term=>text.includes(term));
+  if(has('bondage kit','bdsm accessory','bdsm kit')) return ['BDSM Kit','BDSM Accessories'];
+  if(has('boxer')) return ['Mens Underwear','Boxers'];
+  if(has('monokini','swimwear','swimsuit','bikini swim','cover-up')) return ['Swimwear','Swim & Cover-Ups'];
+  if(has('pajama','pyjama','lounge wear','lounge set','sleepwear','sleep shirt','sleep shirt','cami & shorts','cami set')) return ['Sleepwear',has('cami')?'Cami Sets':'Pajama Sets'];
+  if(has('babydoll')) return ['Lingerie','Babydolls'];
+  if(has('robe')) return ['Lingerie','Robes'];
+  if(has('bodysuit','body stocking','jumpsuit','teddy')) return ['Lingerie','Teddies & Bodysuits'];
+  if(has('corset')) return ['Lingerie','Corsets'];
+  if(has('matching set','bra and panty','bra & panty','bra-pant','lace symphony')) return ['Lingerie','Matching Bra & Panty Sets'];
+  if(has('bra','bralette')) return ['Bras',has('strapless','bandeau')?'Strapless & Backless Bras':has('wireless','soft cup')?'Wireless Bras':'Lightly Lined Bras'];
+  if(has('thong','g-string','v-string')) return ['Panties','Thongs & V-Strings'];
+  if(has('boyshort')) return ['Panties','Boyshorts'];
+  if(has('hotpant','hot pant','hiphugger')) return ['Panties','Hiphuggers'];
+  if(has('high-waist','high waist','high-waisted','high waisted')) return ['Panties','High-Waist & High-Leg'];
+  if(has('bikini panty','bikini brief','bikini')) return ['Panties','Bikinis'];
+  if(has('brief','knicker','panty','panties')) return ['Panties','Briefs'];
+  return ['Lingerie','Teddies & Bodysuits'];
+}
+function shopifyImage(url){return url||'';}
+function normalizeShopifyProduct(p){
+  const [cat,sub]=classifyShopifyProduct(p);
+  const variants=(p.variants||[]);
+  const optionNames=(p.options||[]).map(o=>(o.name||'').toLowerCase());
+  const colorIndex=optionNames.findIndex(n=>['color','colour'].includes(n));
+  const sizeIndex=optionNames.findIndex(n=>n.includes('size')||n.includes('cup'));
+  const colors=[...new Set(variants.map(v=>colorIndex>=0?v['option'+(colorIndex+1)]:null).filter(Boolean))];
+  const sizes=[...new Set(variants.map(v=>sizeIndex>=0?v['option'+(sizeIndex+1)]:null).filter(Boolean))];
+  const images=(p.images||[]).map(x=>shopifyImage(x.src)).filter(Boolean);
+  const mainImage=shopifyImage(p.image&&p.image.src)||images[0]||'';
+  return {
+    id:String(p.id), shopifyId:p.id, handle:p.handle, name:p.title, cat, sub,
+    price:Math.min(...variants.map(v=>Number(v.price)||0).filter(n=>n>0)),
+    img:mainImage, gallery:images.length?images:[mainImage],
+    colors:colors.map(c=>[c,'#888',mainImage]), sizes:sizes.length?sizes:['One size'],
+    variants, fit:'Select an available colour and size. Availability and pricing are read from Shopify.'
+  };
+}
+async function loadShopifyProducts(){
+  const status=$('listingCount');
+  try{
+    const response=await fetch(SHOPIFY_PRODUCTS_URL,{headers:{Accept:'application/json'}});
+    if(!response.ok) throw new Error('Shopify catalogue returned '+response.status);
+    const data=await response.json();
+    PRODUCTS=(data.products||[]).map(normalizeShopifyProduct).filter(p=>p.img);
+    render();
+    if(status) status.textContent=PRODUCTS.length? `${PRODUCTS.length} live Shopify products`:'No published products found';
+  }catch(error){
+    console.error('Unable to load Shopify products:',error);
+    if(status) status.textContent='Catalogue connection unavailable — please refresh shortly.';
+    $('products').innerHTML='<p style="color:var(--muted);font-size:12px;grid-column:1/-1">We could not load the live catalogue. Please refresh the page or contact us on WhatsApp.</p>';
+  }
+}
 
 const HERO_IMAGES = ['359842.jpg','360046.jpg','360044.jpg'];
 const IMG_BASE = 'assets/';
@@ -623,7 +636,7 @@ let cart = JSON.parse(localStorage.getItem('ll_cart') || '[]');
 let checkoutState = { county:'', area:'', name:'', phone:'', town:'', notes:'' };
 
 const money = n => 'KSh ' + Number(n).toLocaleString('en-KE');
-const img   = f => IMG_BASE + f;
+const img   = f => /^https?:\/\//i.test(f||'') ? f : IMG_BASE + f;
 const $     = id => document.getElementById(id);
 
 function saveCart(){ localStorage.setItem('ll_cart', JSON.stringify(cart)); }
@@ -709,7 +722,7 @@ function goHero(i){
    7) CATEGORY CARDS
    ========================================================================= */
 function renderCats(){
-  $('catGrid').innerHTML = TAXONOMY.slice(0,6).map(t=>`
+  $('catGrid').innerHTML = TAXONOMY.map(t=>`
     <div class="cat" onclick="setCategory('${t.key}')" role="button" tabindex="0"
          onkeydown="if(event.key==='Enter')setCategory('${t.key}')">
       <img src="${img(t.image)}" alt="${t.key}" loading="lazy">
@@ -1133,13 +1146,29 @@ function toggleMenu(force){
   document.body.style.overflow = on ? 'hidden' : '';
 }
 
+function toggleTheme(){
+  const next=document.body.dataset.theme==='light'?'dark':'light';
+  document.body.dataset.theme=next;
+  localStorage.setItem('ll_theme',next);
+  const button=$('themeToggle');
+  if(button){button.textContent=next==='light'?'◑':'◐';button.setAttribute('aria-label',next==='light'?'Switch to original dark appearance':'Switch to light appearance');}
+}
+function initTheme(){
+  const saved=localStorage.getItem('ll_theme')||'dark';
+  document.body.dataset.theme=saved;
+  const button=$('themeToggle');
+  if(button){button.textContent=saved==='light'?'◑':'◐';button.setAttribute('aria-label',saved==='light'?'Switch to original dark appearance':'Switch to light appearance');}
+}
+
 /* =========================================================================
    15) INIT
    ========================================================================= */
+initTheme();
 buildNav();
 initHero();
 renderCats();
 render();
+loadShopifyProducts();
 updateBagCount();
 renderCart();
 

@@ -834,21 +834,16 @@ function classifyShopifyProduct(product){
 function shopifyImage(url){return url||'';}
 function normalizeShopifyProduct(p){
   const [cat,sub]=classifyShopifyProduct(p);
-  const variants=(p.variants||[]);
-  const optionNames=(p.options||[]).map(o=>(o.name||'').toLowerCase());
-  const colorIndex=optionNames.findIndex(n=>['color','colour'].includes(n));
-  const sizeIndex=optionNames.findIndex(n=>n.includes('size')||n.includes('cup'));
-  const colors=[...new Set(variants.map(v=>colorIndex>=0?v['option'+(colorIndex+1)]:null).filter(Boolean))];
-  const sizes=[...new Set(variants.map(v=>sizeIndex>=0?v['option'+(sizeIndex+1)]:null).filter(Boolean))];
+  const variants=(p.variants||[]),options=(p.options||[]).filter(o=>o&&o.name);
+  const available=variants.filter(v=>v.available!==false);
+  const priced=(available.length?available:variants).map(v=>Number(v.price)).filter(n=>Number.isFinite(n)&&n>=0);
   const images=(p.images||[]).map(x=>shopifyImage(x.src)).filter(Boolean);
   const mainImage=shopifyImage(p.image&&p.image.src)||images[0]||'';
-  return {
-    id:String(p.id), shopifyId:p.id, handle:p.handle, name:p.title, cat, sub,
-    price:Math.min(...variants.map(v=>Number(v.price)||0).filter(n=>n>0)),
-    img:mainImage, gallery:images.length?images:[mainImage],
-    colors:colors.map(c=>[c,'#888',mainImage]), sizes:sizes.length?sizes:['One size'],
-    variants, fit:'Select an available colour and size. Availability and pricing are read from Shopify.'
-  };
+  const colorIndex=options.findIndex(o=>/colou?r/i.test(o.name||''));
+  const colors=colorIndex<0?[]:[...new Set(variants.map(v=>v['option'+(colorIndex+1)]).filter(Boolean))];
+  return {id:String(p.id),shopifyId:p.id,handle:p.handle,name:p.title,cat,sub,description:p.body_html||'',vendor:p.vendor||'',options,
+    price:priced.length?Math.min(...priced):0,img:mainImage,gallery:images.length?images:[mainImage],
+    colors:colors.map(c=>[c,'#888',mainImage]),variants,fit:'Choose from the available options below. Price and availability are supplied by Shopify.'};
 }
 async function loadShopifyProducts(){
   const status=$('listingCount');
@@ -910,6 +905,7 @@ function deliveryFor(county, area, subtotal){
    ========================================================================= */
 let state = { category:'All', sub:null, size:null, price:null, sort:'featured' };
 let selectedProduct = null, photoIndex = 0, activeGallery = [];
+let selectedVariantOptions = {};
 let cart = JSON.parse(localStorage.getItem('ll_cart') || '[]');
 let checkoutState = { county:'', area:'', name:'', phone:'', town:'', notes:'' };
 
@@ -1084,7 +1080,7 @@ function productCard(p){
   const available=(p.variants||[]).filter(v=>v.available!==false);
   return '<article class="product">'+
     '<div class="product-image" onclick="openProduct(\''+p.id+'\')">'+
-      '<div class="product-image-track" data-product-id="'+p.id+'">'+g.map((src,i)=>'<img src="'+img(src)+'" alt="'+p.name+' — image '+(i+1)+'" loading="'+(i===0?'eager':'lazy')+'">').join('')+'</div>'+
+      '<div class="product-image-track" data-product-id="'+p.id+'" onscroll="syncCardDots(this)">'+g.map((src,i)=>'<img src="'+img(src)+'" alt="'+p.name+' — image '+(i+1)+'" loading="'+(i===0?'eager':'lazy')+'">').join('')+'</div>'+
       (g.length>1?'<button class="image-nav image-prev" aria-label="Previous image" onclick="event.stopPropagation();moveCardImage(this,-1)">‹</button><button class="image-nav image-next" aria-label="Next image" onclick="event.stopPropagation();moveCardImage(this,1)">›</button>':'')+
       '<button class="heart" aria-label="Add '+p.name+' to cart" title="Add to cart" onclick="event.stopPropagation();quickAddToCart(\''+p.id+'\')">♡</button>'+
     '</div>'+(g.length>1?'<div class="dots">'+g.map((_,i)=>'<button class="'+(i===0?'on':'')+'" aria-label="Show image '+(i+1)+'" onclick="event.stopPropagation();goCardImage(this,'+i+')"></button>').join('')+'</div>':'')+

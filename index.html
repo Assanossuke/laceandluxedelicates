@@ -1119,7 +1119,7 @@ function openProduct(id){
   renderDetail();openShade('productModal');
 }
 function escapeProductText(value){return String(value||'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));}
-function plainProductDescription(html){const node=document.createElement('div');node.innerHTML=String(html||'');node.querySelectorAll('script,style').forEach(el=>el.remove());return (node.textContent||node.innerText||'').replace(/\\s+/g,' ').trim();}
+function plainProductDescription(html){const node=document.createElement('div');node.innerHTML=String(html||'');node.querySelectorAll('script,style').forEach(el=>el.remove());return (node.textContent||node.innerText||'').replace(/\s+/g,' ').trim();}
 function selectedVariant(p){return (p.variants||[]).find(v=>(p.options||[]).every((o,i)=>(v['option'+(i+1)]||'')===(selectedVariantOptions[i]||'')));}
 function variantCanBeSelected(index,value){const p=selectedProduct;return (p.variants||[]).some(v=>v.available!==false&&(p.options||[]).every((o,i)=>i===index?(v['option'+(i+1)]||'')===value:(selectedVariantOptions[i]||'')===(v['option'+(i+1)]||'')));}
 function renderVariantOptions(){

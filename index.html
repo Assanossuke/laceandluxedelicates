@@ -883,6 +883,14 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 .product-page-open .product-buy-row{position:sticky;bottom:0;background:var(--panel);padding:12px 0 max(12px,env(safe-area-inset-bottom));z-index:4}
 .product-page-open .product-add-icon{width:58px;min-width:58px}
 
+
+/* Product page refinements inspired by the reviewed lingerie stores */
+.product-purchase-line{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 18px}.product-purchase-line .price{font-size:20px;margin:0}.product-purchase-line .btn{min-width:112px;padding:11px 16px}
+.product-page-open .thumbs{scrollbar-width:none}.product-page-open .thumbs::-webkit-scrollbar{display:none}.product-page-open .thumbs .thumb{opacity:.62;border:1px solid transparent}.product-page-open .thumbs .thumb.on{opacity:1;border-color:var(--gold)}
+.product-page-open .variant-group{margin:18px 0 22px}.product-page-open .variant-group .label{font-size:13px;letter-spacing:0;text-transform:none;margin-bottom:12px}.product-page-open .variant-group .label b{font-weight:500;color:var(--muted)}.product-page-open .variant-values{gap:9px}.product-page-open .variant-values .size{min-width:44px;min-height:44px;padding:10px 13px}.product-page-open .variant-values .size.on{background:var(--cream);color:var(--panel)}.product-page-open .colours{display:flex;gap:12px;flex-wrap:wrap}.product-page-open .colour{width:34px;height:34px;border:1px solid rgba(120,120,120,.45)}.product-page-open .colour.on{outline:2px solid var(--cream);outline-offset:3px}
+.product-page-open button:disabled{opacity:.4;cursor:not-allowed}.complete-look-intro{font-size:11px;color:var(--muted);margin:-4px 0 12px}.complete-look-card{position:relative}.complete-look-plus{position:absolute;z-index:1;top:8px;right:8px;width:25px;height:25px;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#111;border-radius:50%;font-size:19px}.complete-set-item{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);font-size:10px}.complete-set-item img{width:42px;height:52px;object-fit:cover}.complete-set-item span{flex:1}.complete-set-item button{border:0;background:none;color:var(--muted);font-size:10px}.you-may-like{padding:26px 20px 42px;border-top:1px solid var(--line)}.you-may-like h2{font:400 24px 'Cormorant Garamond',serif;margin:0 0 16px}
+.set-picker-modal{position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:18px}.set-picker-modal.open{display:flex}.set-picker-card{background:var(--panel);color:var(--cream);width:min(430px,100%);max-height:86vh;overflow:auto;padding:18px;border:1px solid var(--line2)}.set-picker-head{display:flex;justify-content:space-between;align-items:center}.set-picker-head h3{font-size:16px;font-weight:500}.set-picker-head button{border:0;background:none;color:inherit;font-size:24px}.set-picker-image{width:82px;height:100px;object-fit:cover;margin:12px 0}.set-picker-field{margin:12px 0}.set-picker-field label{display:block;font-size:11px;margin-bottom:9px}
+@media(max-width:700px){.product-purchase-line .btn{min-width:104px}.product-page-open .thumbs .thumb{width:68px;height:80px;flex-basis:68px}}
 </style>
 </head>
 <body>
@@ -1691,6 +1699,34 @@ let detailQuantity=1;
 function changeDetailQuantity(delta){detailQuantity=Math.max(1,Math.min(20,detailQuantity+delta));const out=$('detailQuantity');if(out)out.textContent=detailQuantity;}
 
 
+function openSetPicker(id){
+ const p=PRODUCTS.find(x=>String(x.id)===String(id));if(!p)return;
+ if(completeSetSelections.length>=6){showToast('You can add up to six pieces');return;}
+ const values=(p.options||[]).map(o=>o.values.find(value=>(p.variants||[]).some(v=>v.available!==false&&(v['option'+(p.options.indexOf(o)+1)]||'')===value))||'');
+ window.setPickerState={id:p.id,values};
+ const fields=meaningfulProductOptions(p).map(({option,index})=>'<div class="set-picker-field"><label>'+escapeProductText(option.name)+'</label><div class="'+(isColourOption(option)?'colours':'variant-values')+'">'+option.values.filter(value=>variantCanBeSelectedFor(p,index,value,values)).map(value=>'<button type="button" class="'+(isColourOption(option)?'colour':'size')+' '+(values[index]===value?'on':'')+'" '+(isColourOption(option)?'style="background:'+colourValue(value)+'"':'')+' onclick="chooseSetOption('+index+',&quot;'+encodeURIComponent(value)+'&quot;)">'+(isColourOption(option)?'':escapeProductText(value))+'</button>').join('')+'</div></div>').join('');
+ $('setPickerContent').innerHTML='<div class="set-picker-head"><h3>'+escapeProductText(p.name)+'</h3><button onclick="closeSetPicker()">×</button></div><img class="set-picker-image" src="'+img(p.img)+'" alt=""><div>'+fields+'</div><button class="btn wide" onclick="confirmSetPicker()">Add piece to set</button>';
+ $('setPickerModal').classList.add('open');
+}
+function variantCanBeSelectedFor(p,index,value,values){return (p.variants||[]).some(v=>v.available!==false&&(v['option'+(index+1)]||'')===value&&meaningfulProductOptions(p).every(x=>x.index===index||!values[x.index]||(v['option'+(x.index+1)]||'')===values[x.index]));}
+function chooseSetOption(index,encoded){
+ const p=PRODUCTS.find(x=>String(x.id)===String(window.setPickerState.id)),value=decodeURIComponent(encoded);window.setPickerState.values[index]=value;
+ const match=(p.variants||[]).find(v=>v.available!==false&&meaningfulProductOptions(p).every(x=>!window.setPickerState.values[x.index]||(v['option'+(x.index+1)]||'')===window.setPickerState.values[x.index]));
+ if(match)meaningfulProductOptions(p).forEach(x=>window.setPickerState.values[x.index]=match['option'+(x.index+1)]||'');
+ openSetPicker(p.id);
+}
+function closeSetPicker(){$('setPickerModal').classList.remove('open');}
+function confirmSetPicker(){
+ const p=PRODUCTS.find(x=>String(x.id)===String(window.setPickerState.id)),values=window.setPickerState.values;
+ const v=(p.variants||[]).find(x=>x.available!==false&&meaningfulProductOptions(p).every(o=>(x['option'+(o.index+1)]||'')===(values[o.index]||'')));
+ if(!v){showToast('Choose an available colour and size');return;}
+ completeSetSelections.push({product:p,variant:v});closeSetPicker();renderCompleteSetSelections();
+}
+function renderCompleteSetSelections(){
+ const el=$('completeSetSelected');if(!el)return;
+ el.innerHTML=completeSetSelections.map((x,i)=>'<div class="complete-set-item"><img src="'+img(x.product.img)+'" alt=""><span>'+escapeProductText(x.product.name)+' · '+escapeProductText(variantDescription(x.product,x.variant))+'</span><button onclick="completeSetSelections.splice('+i+',1);renderCompleteSetSelections()">Remove</button></div>').join('')+(completeSetSelections.length?'<button class="btn wide" onclick="addCompleteSetToCart()">Add selected pieces to bag</button>':'');
+}
+function addCompleteSetToCart(){completeSetSelections.forEach(x=>addLine(x.product,x.variant,1));completeSetSelections=[];renderCompleteSetSelections();showToast('Selected pieces added to your bag');}
 let photoTouchStartX=0,photoTouchStartY=0;
 function startPhotoSwipe(event){photoTouchStartX=event.changedTouches[0].clientX;photoTouchStartY=event.changedTouches[0].clientY;}
 function endPhotoSwipe(event){
@@ -1700,9 +1736,9 @@ function endPhotoSwipe(event){
 function refreshPhoto(){$('mainPhoto').src=img(activeGallery[photoIndex]);document.querySelectorAll('.thumbs .thumb').forEach((el,i)=>el.classList.toggle('on',i===photoIndex));}
 function movePhoto(n){photoIndex=(photoIndex+n+activeGallery.length)%activeGallery.length;refreshPhoto();}
 function toggleAcc(el){const body=el.nextElementSibling,open=body.classList.toggle('open');el.querySelector('span').textContent=open?'−':'＋';}
-function addFromDetail(){const p=selectedProduct,v=selectedVariant(p);if(!v||v.available===false){$('variantError').textContent='Please choose an available option combination.';return false;}addLine(p,v,detailQuantity);const count=$('detailBagCount');if(count)count.textContent=cartQty();showToast(p.name+' added to your bag');return true;}
+function addFromDetail(){const p=selectedProduct,v=selectedVariant(p);if(!v||v.available===false){$('variantError').textContent='Please select an available colour and size before adding this item.';return false;}addLine(p,v,detailQuantity);const count=$('detailBagCount');if(count)count.textContent=cartQty();showToast(p.name+' added to your bag');return true;}
 function shopifyCheckoutUrl(lines){const valid=lines.filter(x=>x&&x.variantId&&x.qty>0);if(!valid.length)return '';return 'https://laceandluxedelicates.com/cart/'+valid.map(x=>String(x.variantId)+':'+String(x.qty)).join(',')+'?checkout';}
-function buyNow(){const v=selectedVariant(selectedProduct);if(!v||v.available===false){$('variantError').textContent='Please choose an available option combination.';return;}window.location.href=shopifyCheckoutUrl([{variantId:v.id,qty:detailQuantity}]);}
+function buyNow(){const v=selectedVariant(selectedProduct);if(!v||v.available===false){$('variantError').textContent='Please select an available colour and size before checkout.';return;}window.location.href=shopifyCheckoutUrl([{variantId:v.id,qty:detailQuantity}]);}
 function addLine(p,variant,quantity=1){const detail=(p.options||[]).map((o,i)=>variant['option'+(i+1)]||'').filter(Boolean).join(' · ')||(variant.title||'Default');const key=String(variant.id),found=cart.find(x=>String(x.variantId||'')===key);if(found)found.qty+=quantity;else cart.push({key,variantId:variant.id,id:p.id,name:p.name,price:Number(variant.price)||p.price,size:detail,colour:'',optionsText:detail,qty:quantity,img:p.img});saveCart();updateBagCount();renderCart();}
 
 function updateBagCount(){ $('bagCount').textContent = cartQty(); }
@@ -1926,5 +1962,6 @@ document.addEventListener('keydown', e=>{
   }
 });
 </script>
+<div class="set-picker-modal" id="setPickerModal" onclick="if(event.target===this)closeSetPicker()"><div class="set-picker-card" id="setPickerContent"></div></div>
 </body>
 </html>

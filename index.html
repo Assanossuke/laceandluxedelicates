@@ -819,6 +819,44 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 @media(min-width:900px){.footer{padding-left:8%;padding-right:8%}.footer-connect{margin-left:0}.footer-accordions{margin-left:0}.footer-accordion-trigger{justify-content:flex-start}.footer-accordion-panel{text-align:left;padding-left:20px}}
 @media(max-width:620px){.footer{padding:34px 6% 24px}.footer-connect{margin-bottom:26px}.footer-connect p{font-size:13px}.footer-accordion-trigger{padding:10px 0;font-size:23px}.footer-accordion-panel a{font-size:13px;padding:9px}.footer-location{margin-top:25px}.footer-promise{line-height:1.8}.footer .social{margin:28px auto}.footer-bottom{margin-top:28px}}
 
+
+/* Dedicated product detail page */
+.shade.product-page-open{display:block!important;position:fixed;inset:0;z-index:120;background:var(--panel);padding:0;overflow-y:auto}
+.product-page-open .modal{max-width:none;width:100%;min-height:100%;margin:0;border:0;background:var(--panel)}
+.product-page-open .close{display:none}
+.product-page-top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+.product-back,.product-page-bag{border:0;background:transparent;color:var(--cream);font:12px Manrope;cursor:pointer}
+.product-page-bag{font-size:22px}.product-page-bag span{font-size:11px;vertical-align:top}
+.product-page-open .detail{max-width:1180px;margin:0 auto;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr)}
+.product-page-open .gallery{padding:18px 24px;border-right:0;background:var(--panel)}
+.product-page-open .main-photo{aspect-ratio: .82;background:var(--panel2)}
+.product-page-open .main-photo img{object-fit:contain}
+.product-page-open .thumbs{gap:7px}
+.product-page-open .thumbs .thumb{width:76px;height:88px;flex-basis:76px}
+.product-page-open .detail-copy{padding:32px 34px}
+.product-page-open .detail-copy h1{font:400 34px 'Cormorant Garamond',serif;margin:8px 0}
+.complete-look{margin:24px 0 8px}
+.complete-look h2{font:400 23px 'Cormorant Garamond',serif;margin:0 0 12px}
+.complete-look-track{display:flex;gap:12px;overflow-x:auto;padding:0 0 10px;scroll-snap-type:x mandatory}
+.complete-look-card{flex:0 0 124px;text-align:left;border:0;background:transparent;color:var(--cream);padding:0;scroll-snap-align:start;cursor:pointer}
+.complete-look-card img{width:124px;height:150px;object-fit:cover;background:var(--panel2);display:block;margin-bottom:7px}
+.complete-look-card span{display:block;font-size:10px;line-height:1.4}
+.complete-look-card b{display:block;font-size:11px;margin-top:5px}
+.product-buy-row{display:flex;gap:10px;align-items:stretch;margin-top:18px}
+.product-buy-row .btn{flex:1}
+.product-add-icon{width:54px;min-width:54px;border:1px solid var(--line2);background:transparent;color:var(--cream);display:grid;place-items:center}
+.product-add-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){
+ .product-page-open .detail{display:block}
+ .product-page-open .gallery{padding:0}
+ .product-page-open .main-photo{aspect-ratio:.78;max-height:72vh}
+ .product-page-open .thumbs{padding:0 14px;margin:10px 0 0}
+ .product-page-open .thumbs .thumb{width:68px;height:80px;flex-basis:68px}
+ .product-page-open .detail-copy{padding:24px 20px 40px}
+ .product-page-open .detail-copy h1{font-size:29px}
+ .complete-look-card{flex-basis:116px}.complete-look-card img{width:116px;height:140px}
+}
+
 </style>
 </head>
 <body>
@@ -1516,13 +1554,23 @@ function render(){
 /* =========================================================================
    9) PRODUCT DETAIL
    ========================================================================= */
-function openProduct(id){
+function openProduct(id,fromHistory=false){
   selectedProduct=PRODUCTS.find(p=>p.id===String(id));if(!selectedProduct)return;
   photoIndex=0;activeGallery=(selectedProduct.gallery||[selectedProduct.img]).filter(Boolean);
   const first=(selectedProduct.variants||[]).find(v=>v.available!==false)||(selectedProduct.variants||[])[0];
   selectedVariantOptions={};(selectedProduct.options||[]).forEach((o,i)=>{if(first)selectedVariantOptions[i]=first['option'+(i+1)]||'';});
-  renderDetail();openShade('productModal');
+  renderDetail();
+  $('productModal').classList.add('open','product-page-open');
+  document.body.style.overflow='hidden';
+  if(!fromHistory)history.pushState({productId:String(id)},'', '#product/'+encodeURIComponent(id));
 }
+function closeProductPage(fromPop=false){
+ $('productModal').classList.remove('open','product-page-open');
+ document.body.style.overflow='';
+ if(!fromPop&&location.hash.startsWith('#product/'))history.back();
+}
+window.addEventListener('popstate',()=>{if($('productModal').classList.contains('product-page-open'))closeProductPage(true);});
+
 function escapeProductText(value){return String(value||'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));}
 function plainProductDescription(html){const node=document.createElement('div');node.innerHTML=String(html||'');node.querySelectorAll('script,style').forEach(el=>el.remove());return (node.textContent||node.innerText||'').replace(/\s+/g,' ').trim();}
 function selectedVariant(p){return (p.variants||[]).find(v=>(p.options||[]).every((o,i)=>(v['option'+(i+1)]||'')===(selectedVariantOptions[i]||'')));}
@@ -1585,15 +1633,29 @@ function pickVariantOption(index,encoded){
  }
  renderVariantOptions();
 }
+function relatedProducts(p){
+ const category=String(p.cat||'').toLowerCase(),sub=String(p.sub||'').toLowerCase();
+ let candidates=PRODUCTS.filter(x=>x.id!==p.id);
+ if(/panty|panties|thong|g-string|bikini/.test(category+' '+sub)){
+  candidates=candidates.filter(x=>/panty|panties|lingerie|swimwear|bikini/.test(String(x.cat||'').toLowerCase()+' '+String(x.sub||'').toLowerCase()));
+ }else if(/bra/.test(category+' '+sub)){
+  candidates=candidates.filter(x=>/bra|lingerie/.test(String(x.cat||'').toLowerCase()+' '+String(x.sub||'').toLowerCase()));
+ }else{
+  candidates=candidates.filter(x=>x.cat===p.cat||x.sub===p.sub);
+ }
+ return candidates.slice(0,12);
+}
+function addRelatedProduct(id){openProduct(id);}
 function renderDetail(){
- const p=selectedProduct,description=plainProductDescription(p.description);
+ const p=selectedProduct,description=plainProductDescription(p.description),related=relatedProducts(p);
  const initialVariant=selectedVariant(p);
  activeGallery=galleryForVariant(p,initialVariant);
  photoIndex=0;
- $('detailContent').innerHTML='<div class="detail"><div class="gallery"><div class="main-photo" id="mainPhotoSwipe" ontouchstart="startPhotoSwipe(event)" ontouchend="endPhotoSwipe(event)"><img id="mainPhoto" src="'+img(activeGallery[photoIndex])+'" alt="'+escapeProductText(p.name)+'"></div><div class="thumbs" id="productThumbs"></div></div>'+
- '<div class="detail-copy"><div class="eyebrow">'+escapeProductText(p.cat)+(p.sub?' · '+escapeProductText(p.sub):'')+'</div><h2>'+escapeProductText(p.name)+'</h2><div class="price" id="detailPrice">'+money(p.price)+'</div>'+
-  '<div class="detail-accordions size-guide-accordion"><div class="acc" onclick="toggleAcc(this)">Size Guide <span>＋</span></div><div class="acc-body">Choose the size that usually fits you best. If you are between sizes, consider your preferred fit. Contact us if you need help choosing.</div></div>'+
- '<div id="variantOptions"></div><div class="variant-status" id="detailAvailability" aria-live="polite"></div><div class="err" id="variantError" aria-live="polite"></div><button class="btn wide" id="buyNowButton" style="margin-top:16px" onclick="buyNow()">Buy now</button><button class="btn ghost wide" style="margin-top:8px" onclick="addFromDetail()">Add to cart</button>'+
+ $('detailContent').innerHTML='<div class="product-page-top"><button class="product-back" onclick="closeProductPage()">← Back to shopping</button><button class="product-page-bag" onclick="openCart()" aria-label="Open shopping bag">♧ <span>'+cartQty()+'</span></button></div>'+
+ '<div class="detail"><div class="gallery"><div class="main-photo" id="mainPhotoSwipe" ontouchstart="startPhotoSwipe(event)" ontouchend="endPhotoSwipe(event)"><img id="mainPhoto" src="'+img(activeGallery[photoIndex])+'" alt="'+escapeProductText(p.name)+'"></div><div class="thumbs" id="productThumbs"></div></div>'+
+ '<div class="detail-copy"><div class="eyebrow">'+escapeProductText(p.cat)+(p.sub?' · '+escapeProductText(p.sub):'')+'</div><h1>'+escapeProductText(p.name)+'</h1><div class="price" id="detailPrice">'+money(p.price)+'</div>'+
+ '<section class="complete-look"><h2>Complete the look</h2><div class="complete-look-track">'+related.map(x=>'<button class="complete-look-card" onclick="addRelatedProduct(\''+x.id+'\')"><img src="'+img(x.img)+'" alt="'+escapeProductText(x.name)+'"><span>'+escapeProductText(x.name)+'</span><b>'+money(x.price)+'</b></button>').join('')+'</div></section>'+
+ '<div id="variantOptions"></div><div class="variant-status" id="detailAvailability" aria-live="polite"></div><div class="err" id="variantError" aria-live="polite"></div><div class="product-buy-row"><button class="btn wide" id="buyNowButton" onclick="buyNow()">Buy now</button><button class="product-add-icon" onclick="addFromDetail()" aria-label="Add to cart" title="Add to cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></button></div>'+
  '<div class="detail-accordions product-info-accordions"><div class="acc" onclick="toggleAcc(this)">Product information <span>＋</span></div><div class="acc-body">'+escapeProductText(description||'No additional product description has been supplied.')+'</div><div class="acc" onclick="toggleAcc(this)">Delivery &amp; packaging <span>＋</span></div><div class="acc-body">Delivery options and packaging details are confirmed during checkout.</div></div></div></div>';
  renderVariantOptions();renderGallery();
 }
@@ -1607,7 +1669,7 @@ function endPhotoSwipe(event){
 function refreshPhoto(){$('mainPhoto').src=img(activeGallery[photoIndex]);document.querySelectorAll('.thumbs .thumb').forEach((el,i)=>el.classList.toggle('on',i===photoIndex));}
 function movePhoto(n){photoIndex=(photoIndex+n+activeGallery.length)%activeGallery.length;refreshPhoto();}
 function toggleAcc(el){const body=el.nextElementSibling,open=body.classList.toggle('open');el.querySelector('span').textContent=open?'−':'＋';}
-function addFromDetail(){const p=selectedProduct,v=selectedVariant(p);if(!v||v.available===false){$('variantError').textContent='Please choose an available option combination.';return false;}addLine(p,v);closeShade('productModal');openCart();return true;}
+function addFromDetail(){const p=selectedProduct,v=selectedVariant(p);if(!v||v.available===false){$('variantError').textContent='Please choose an available option combination.';return false;}addLine(p,v);closeProductPage();openCart();return true;}
 function shopifyCheckoutUrl(lines){const valid=lines.filter(x=>x&&x.variantId&&x.qty>0);if(!valid.length)return '';return 'https://laceandluxedelicates.com/cart/'+valid.map(x=>String(x.variantId)+':'+String(x.qty)).join(',')+'?checkout';}
 function buyNow(){const v=selectedVariant(selectedProduct);if(!v||v.available===false){$('variantError').textContent='Please choose an available option combination.';return;}window.location.href=shopifyCheckoutUrl([{variantId:v.id,qty:1}]);}
 function addLine(p,variant){const detail=(p.options||[]).map((o,i)=>variant['option'+(i+1)]||'').filter(Boolean).join(' · ')||(variant.title||'Default');const key=String(variant.id),found=cart.find(x=>String(x.variantId||'')===key);if(found)found.qty++;else cart.push({key,variantId:variant.id,id:p.id,name:p.name,price:Number(variant.price)||p.price,size:detail,colour:'',optionsText:detail,qty:1,img:p.img});saveCart();updateBagCount();renderCart();showToast(p.name+' added to your cart');}

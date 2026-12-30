@@ -1326,7 +1326,7 @@ function renderVariantOptions(){
    const availableValues=o.values.filter(value=>(p.variants||[]).some(v=>v.available!==false&&(v['option'+(index+1)]||'')===value));
    return '<div class="variant-group"><div class="label"><span>Colour</span><b>'+escapeProductText(current||'Choose a colour')+'</b></div><div class="colours">'+o.values.map(value=>{
     const available=availableValues.includes(value);
-    return '<button type="button" class="colour '+(current===value?'on':'')+'" style="background:'+colourValue(value)+'" title="'+escapeProductText(value)+(available?'':' — unavailable')+'" aria-label="Select '+escapeProductText(value)+'" aria-pressed="'+(current===value)+'" '+(available?'':'disabled')+' onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')"></button>';
+    return '<button type="button" class="colour '+(current===value?'on':'')+'" style="background:'+colourValue(value)+'" title="'+escapeProductText(value)+''+'" aria-label="Select '+escapeProductText(value)+'" aria-pressed="'+(current===value)+'" '+(available?'':'disabled')+' onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')"></button>';
    }).join('')+'</div></div>';
   }
   return '<div class="variant-group"><div class="label"><span>'+escapeProductText(o.name)+'</span><b>'+escapeProductText(current||'Choose an option')+'</b></div><div class="variant-values">'+o.values.map(value=>'<button class="size '+(current===value?'on':'')+'" '+(variantCanBeSelected(index,value)?'':'disabled')+' onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')">'+escapeProductText(value)+'</button>').join('')+'</div></div>';
@@ -1405,7 +1405,7 @@ function openCheckout(){
   renderCheckout();
   openShade('checkoutModal');
 }
-function checkoutCart(){const lines=cart.map(item=>{if(item.variantId)return {variantId:item.variantId,qty:item.qty};const p=PRODUCTS.find(x=>x.id===String(item.id));const v=p&&(p.variants||[]).find(x=>x.available!==false&&(p.options||[]).every((o,i)=>{const value=x['option'+(i+1)]||'';const saved=(item.optionsText||'').split(' · ');const name=(o.name||'').toLowerCase();const legacy=name.includes('color')||name.includes('colour')?item.colour:item.size;return saved[i]?saved[i]===value:(!legacy||legacy===value);}))||(p&&(p.variants||[]).find(x=>x.available!==false));return v?{variantId:v.id,qty:item.qty}:null;}).filter(Boolean);const url=shopifyCheckoutUrl(lines);if(!url){showToast('Please refresh the catalogue before checkout');return;}window.location.href=url;}
+function checkoutCart(){openCheckout();}
 
 
 function renderCheckout(){

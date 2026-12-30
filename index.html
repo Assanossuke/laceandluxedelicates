@@ -675,6 +675,46 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
   .category-slider .cat{flex-basis:98%;height:clamp(550px,145vw,650px);left:calc(var(--card-index,0)*4px)}
 }
 
+
+/* Mix-and-match six-piece bundle builder */
+.bundle-launch{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:48px;height:48px;border:0;border-radius:50%;background:rgba(20,16,14,.68);color:#fff;font:300 34px/1 Arial;display:grid;place-items:center;z-index:3}
+.bundle-launch:active{transform:translateX(-50%) scale(.96)}
+#bundleModal.shade{z-index:110;background:rgba(0,0,0,.68);padding:12px}
+#bundleModal .modal{max-width:900px;width:100%;max-height:94vh;overflow:auto;margin:2vh auto;background:#fff;color:#181818;border:0;padding:22px}
+.bundle-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;border-bottom:1px solid #e5e5e5;padding:4px 0 16px}
+.bundle-head h2{font:30px Georgia,serif;margin:0 0 5px;color:#181818}
+.bundle-head p{margin:0;color:#777;font-size:12px}
+.bundle-progress{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:18px 0}
+.bundle-progress span{height:5px;background:#e8e8e8}.bundle-progress span.on{background:#171717}
+.bundle-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.72fr);gap:22px}
+.bundle-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:55vh;overflow:auto;padding:2px}
+.bundle-product{border:1px solid #e5e5e5;background:#fff;color:#181818;text-align:left;padding:0;min-width:0}
+.bundle-product img{width:100%;aspect-ratio:.8;object-fit:cover;display:block}
+.bundle-product span{display:block;padding:7px;font-size:11px;line-height:1.35}
+.bundle-product b{display:block;margin-top:4px}
+.bundle-selected{border:1px solid #e5e5e5;padding:12px;align-self:start}
+.bundle-selected h3{font:20px Georgia,serif;margin:0 0 10px}
+.bundle-slot{display:grid;grid-template-columns:48px 1fr auto;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid #eee}
+.bundle-slot img{width:48px;height:58px;object-fit:cover}
+.bundle-slot strong{display:block;font-size:11px}
+.bundle-slot select{max-width:100%;margin-top:5px;padding:5px;border:1px solid #ddd;background:#fff;color:#181818;font-size:11px}
+.bundle-remove{border:0;background:none;color:#777;font-size:18px;padding:5px}
+.bundle-summary{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:13px}
+.bundle-summary strong{font-size:18px}
+.bundle-add{width:100%;margin-top:14px;padding:14px;background:#111;color:#fff;border:0;font-weight:700;letter-spacing:.06em}
+.bundle-add:disabled{opacity:.4}
+.bundle-empty{color:#888;font-size:12px;padding:12px 0}
+@media(max-width:650px){
+ #bundleModal.shade{padding:0}
+ #bundleModal .modal{max-height:100dvh;min-height:100dvh;margin:0;padding:18px 14px 24px}
+ .bundle-head h2{font-size:25px}
+ .bundle-layout{grid-template-columns:1fr;gap:14px}
+ .bundle-products{grid-template-columns:repeat(3,minmax(0,1fr));max-height:34vh}
+ .bundle-selected{order:-1}
+ .bundle-slot{grid-template-columns:42px 1fr auto}
+ .bundle-slot img{width:42px;height:50px}
+}
+
 </style>
 </head>
 <body>
@@ -830,6 +870,8 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 <div class="shade" id="productModal" onclick="if(event.target===this)closeShade('productModal')">
   <div class="modal"><button class="close" onclick="closeShade('productModal')" aria-label="Close">×</button><div id="detailContent"></div></div>
 </div>
+
+<div class="shade" id="bundleModal" onclick="if(event.target===this)closeBundle()"><div class="modal"><div id="bundleContent"></div></div></div>
 
 <div class="scrim" id="cartScrim" onclick="closeCart()"></div>
 <aside class="cart-panel" id="cartPanel" aria-label="Shopping bag">
@@ -996,6 +1038,7 @@ function deliveryFor(county, area, subtotal){
 let state = { category:'All', sub:null, size:null, price:null, sort:'featured' };
 let selectedProduct = null, photoIndex = 0, activeGallery = [];
 let selectedVariantOptions = {};
+let bundleItems = [];
 let cart = JSON.parse(localStorage.getItem('ll_cart') || '[]');
 let checkoutState = { county:'', area:'', name:'', phone:'', town:'', notes:'' };
 
@@ -1167,21 +1210,71 @@ function filteredProducts(){
 
 function productCard(p){
   const g=(p.gallery||[p.img]).filter(Boolean);
-  const available=(p.variants||[]).filter(v=>v.available!==false);
   return '<article class="product">'+
     '<div class="product-image" onclick="openProduct(\''+p.id+'\')">'+
-      '<div class="product-image-track" data-product-id="'+p.id+'" onscroll="syncCardDots(this)">'+g.map((src,i)=>'<img src="'+img(src)+'" alt="'+p.name+' — image '+(i+1)+'" loading="'+(i===0?'eager':'lazy')+'">').join('')+'</div>'+
-
-      '<button class="heart" aria-label="Add '+p.name+' to cart" title="Add to cart" onclick="event.stopPropagation();quickAddToCart(\''+p.id+'\')">♡</button>'+
+      '<div class="product-image-track" data-product-id="'+p.id+'" onscroll="syncCardDots(this)">'+g.map((src,i)=>'<img src="'+img(src)+'" alt="'+escapeProductText(p.name)+' — image '+(i+1)+'" loading="'+(i===0?'eager':'lazy')+'">').join('')+'</div>'+
+      '<button class="heart" aria-label="Add '+escapeProductText(p.name)+' to wishlist" title="Wishlist" onclick="event.stopPropagation();openProduct(\''+p.id+'\')">♡</button>'+
+      '<button class="bundle-launch" aria-label="Build a six-piece bundle starting with '+escapeProductText(p.name)+'" title="Add to 6-piece bundle" onclick="event.stopPropagation();openBundle(\''+p.id+'\')">+</button>'+
     '</div>'+'<div class="dots">'+g.map((_,i)=>'<button class="'+(i===0?'on':'')+'" aria-label="Show image '+(i+1)+'" '+(g.length>1?'onclick="event.stopPropagation();goCardImage(this,'+i+')"':'disabled')+'></button>').join('')+'</div>'+
-    '<div class="product-info"><small>'+p.cat+(p.sub?' · '+p.sub:'')+'</small><h3>'+p.name+'</h3><div class="price">'+money(p.price)+'</div>'+
-    '<div class="actions"><button onclick="event.stopPropagation();openProduct(\''+p.id+'\')">Buy now</button><button onclick="event.stopPropagation();openProduct(\''+p.id+'\')">View details</button></div>'+(available.length?'':'<small class="stock-note">Currently unavailable</small>')+'</div></article>';
+    '<div class="product-info"><small>'+escapeProductText(p.cat)+(p.sub?' · '+escapeProductText(p.sub):'')+'</small><h3>'+escapeProductText(p.name)+'</h3><div class="price">'+money(p.price)+'</div>'+
+    '<div class="actions"><button onclick="event.stopPropagation();openProduct(\''+p.id+'\')">Buy now</button><button onclick="event.stopPropagation();openProduct(\''+p.id+'\')">View details</button></div></div></article>';
 }
 function cardTrack(el){return el&&el.querySelector('.product-image-track');}
 function moveCardImage(button,delta){const track=cardTrack(button.closest('.product-image'));if(track)track.scrollBy({left:delta*track.clientWidth,behavior:'smooth'});}
 function goCardImage(button,index){const card=button.closest('.product'),track=cardTrack(card);if(!track)return;track.scrollTo({left:index*track.clientWidth,behavior:'smooth'});card.querySelectorAll('.dots button').forEach((d,i)=>d.classList.toggle('on',i===index));}
 function syncCardDots(track){const card=track.closest('.product');if(!card)return;const i=Math.round(track.scrollLeft/(track.clientWidth||1));card.querySelectorAll('.dots button').forEach((d,n)=>d.classList.toggle('on',n===i));}
-function quickAddToCart(id){const p=PRODUCTS.find(x=>x.id===String(id));if(!p)return;const v=(p.variants||[]).find(x=>x.available!==false);if(!v){showToast('This item is currently unavailable');return;}addLine(p,v);}
+function quickAddToCart(id){openBundle(id);}
+
+function bundleEligible(p){
+ const category=String(p.cat||'').toLowerCase(),sub=String(p.sub||'').toLowerCase();
+ return Math.round(Number(p.price))===300 && /panty|lingerie|swimwear|bikini/.test(category+' '+sub) && (p.variants||[]).some(v=>v.available!==false);
+}
+function firstAvailableVariant(p){return (p.variants||[]).find(v=>v.available!==false)||null;}
+function variantDescription(p,v){return (p.options||[]).map((o,i)=>v['option'+(i+1)]||'').filter(Boolean).join(' · ')||(v.title||'Default');}
+function openBundle(seedId){
+ const seed=PRODUCTS.find(p=>p.id===String(seedId));
+ bundleItems=[];
+ if(seed&&bundleEligible(seed)){const v=firstAvailableVariant(seed);if(v)bundleItems.push({id:seed.id,variantId:v.id,options:(seed.options||[]).map((o,i)=>v['option'+(i+1)]||''),name:seed.name,img:seed.img,price:300});}
+ renderBundle();openShade('bundleModal');
+}
+function closeBundle(){closeShade('bundleModal');}
+function bundleVariant(item){const p=PRODUCTS.find(x=>x.id===String(item.id));return p&&(p.variants||[]).find(v=>String(v.id)===String(item.variantId));}
+function addBundleProduct(id){
+ if(bundleItems.length>=6){showToast('Your six-piece set is full');return;}
+ const p=PRODUCTS.find(x=>x.id===String(id));if(!p||!bundleEligible(p))return;
+ const v=firstAvailableVariant(p);if(!v)return;
+ bundleItems.push({id:p.id,variantId:v.id,options:(p.options||[]).map((o,i)=>v['option'+(i+1)]||''),name:p.name,img:p.img,price:300});
+ renderBundle();
+}
+function changeBundleOption(slot,index,value){
+ const item=bundleItems[slot],p=PRODUCTS.find(x=>x.id===String(item.id));if(!p)return;
+ const next=(p.variants||[]).find(v=>v.available!==false&&(v['option'+(index+1)]||'')===value&&(p.options||[]).every((o,i)=>i===index||!item.options[i]||(v['option'+(i+1)]||'')===item.options[i]))
+  ||(p.variants||[]).find(v=>v.available!==false&&(v['option'+(index+1)]||'')===value);
+ if(!next)return;
+ item.variantId=next.id;item.options=(p.options||[]).map((o,i)=>next['option'+(i+1)]||'');renderBundle();
+}
+function removeBundleItem(slot){bundleItems.splice(slot,1);renderBundle();}
+function renderBundle(){
+ const eligible=PRODUCTS.filter(bundleEligible);
+ const products=eligible.map(p=>'<button class="bundle-product" type="button" '+(bundleItems.length>=6?'disabled':'')+' onclick="addBundleProduct(\''+p.id+'\')"><img src="'+img(p.img)+'" alt="'+escapeProductText(p.name)+'" loading="lazy"><span>'+escapeProductText(p.name)+'<b>KSh 300 · Add +</b></span></button>').join('');
+ const slots=bundleItems.map((item,i)=>{
+  const p=PRODUCTS.find(x=>x.id===String(item.id)),opts=(p&&p.options||[]).filter(o=>o.values&&o.values.length>1);
+  const selects=opts.map(o=>{const index=p.options.indexOf(o),values=(p.variants||[]).filter(v=>v.available!==false).map(v=>v['option'+(index+1)]).filter((v,n,a)=>v&&a.indexOf(v)===n);return '<select aria-label="'+escapeProductText(o.name)+' for '+escapeProductText(item.name)+'" onchange="changeBundleOption('+i+','+index+',this.value)">'+values.map(v=>'<option value="'+escapeProductText(v)+'" '+(item.options[index]===v?'selected':'')+'>'+escapeProductText(v)+'</option>').join('')+'</select>';}).join('');
+  return '<div class="bundle-slot"><img src="'+img(item.img)+'" alt=""><div><strong>'+escapeProductText(item.name)+'</strong>'+selects+'</div><button class="bundle-remove" type="button" aria-label="Remove '+escapeProductText(item.name)+'" onclick="removeBundleItem('+i+')">×</button></div>';
+ }).join('');
+ $('bundleContent').innerHTML='<div class="bundle-head"><div><h2>Build your own set</h2><p>Mix Panties, Lingerie and Bikinis · KSh 300 each</p></div><button class="close" style="position:static;flex:none" onclick="closeBundle()" aria-label="Close">×</button></div>'+
+ '<div class="bundle-progress">'+Array.from({length:6},(_,i)=>'<span class="'+(i<bundleItems.length?'on':'')+'"></span>').join('')+'</div>'+
+ '<div class="bundle-layout"><div><p style="font-size:12px;color:#777;margin:0 0 10px">Choose '+(6-bundleItems.length)+' more item(s) · Tap any style to add it</p><div class="bundle-products">'+(products||'<p class="bundle-empty">No eligible KSh 300 products are currently available.</p>')+'</div></div>'+
+ '<div class="bundle-selected"><h3>Your set ('+bundleItems.length+'/6)</h3>'+(slots||'<p class="bundle-empty">Your selections will appear here. Start with any eligible style.</p>')+
+ '<div class="bundle-summary"><span>Regular total</span><span>'+(bundleItems.length*300).toLocaleString('en-KE')+' KSh</span></div><div class="bundle-summary"><strong>6-piece price</strong><strong>KSh 1,600</strong></div>'+
+ '<button class="bundle-add" '+(bundleItems.length!==6?'disabled':'')+' onclick="addBundleToCart()">ADD 6-PIECE SET TO BAG</button><p style="font-size:10px;color:#888;line-height:1.5;margin:9px 0 0">Save KSh 200 when all six selections are complete.</p></div></div>';
+}
+function addBundleToCart(){
+ if(bundleItems.length!==6){showToast('Choose all six pieces to unlock the bundle price');return;}
+ const lines=bundleItems.map(x=>({...x,optionsText:x.options.filter(Boolean).join(' · ')}));
+ cart.push({key:'bundle-'+Date.now(),id:'bundle',name:'Mix & Match — 6 Piece Set',price:1600,qty:1,img:lines[0].img,optionsText:lines.map((x,i)=>(i+1)+'. '+x.name+(x.optionsText?' — '+x.optionsText:'')).join(' | '),bundleItems:lines});
+ saveCart();updateBagCount();renderCart();closeBundle();showToast('Your six-piece bundle was added to the bag');
+}
 
 function render(){
   renderSide(); renderSubcats(); renderSizeFilter(); renderPriceFilter();
@@ -1238,7 +1331,7 @@ function renderVariantOptions(){
   }
   return '<div class="variant-group"><div class="label"><span>'+escapeProductText(o.name)+'</span><b>'+escapeProductText(current||'Choose an option')+'</b></div><div class="variant-values">'+o.values.map(value=>'<button class="size '+(current===value?'on':'')+'" '+(variantCanBeSelected(index,value)?'':'disabled')+' onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')">'+escapeProductText(value)+'</button>').join('')+'</div></div>';
  }).join('');
- const v=selectedVariant(p);$('detailPrice').textContent=money(v?Number(v.price)||0:p.price);$('detailAvailability').textContent=v?(v.available===false?'Sold out':'Available to order'):'Select an available combination';$('buyNowButton').disabled=!v||v.available===false;
+ const v=selectedVariant(p);$('detailPrice').textContent=money(v?Number(v.price)||0:p.price);$('detailAvailability').textContent='';$('detailAvailability').style.display='none';$('buyNowButton').disabled=!v||v.available===false;
 }
 function pickVariantOption(index,encoded){
  const value=decodeURIComponent(encoded),p=selectedProduct;

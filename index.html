@@ -585,6 +585,20 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
  .product-info>.price s{font-size:9px}
 }
 @media(max-width:760px){.detail{grid-template-columns:1fr}.gallery{border-right:0;border-bottom:1px solid var(--line);padding:14px}.detail-copy{padding:26px 20px}.modal{margin:8px auto}.shade{padding:8px}}
+
+/* Product browsing: wider cards with swipe-only image galleries. */
+.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 22px}
+.product-image{height:clamp(390px,42vw,560px);overflow:hidden}
+.product-image-track{cursor:grab;touch-action:pan-x pan-y}
+.product-image-track:active{cursor:grabbing}
+.image-nav{display:none!important}
+.product-info .dots{margin-top:0}
+.colours{gap:13px;align-items:center}
+.colour{width:38px;height:38px;min-width:38px;border-radius:50%;border:2px solid #fff;outline:1px solid #cbbdb3;cursor:pointer;box-shadow:0 1px 3px #0001}
+.colour.on{outline:2px solid #493027;outline-offset:2px}
+.colour:disabled{opacity:.28;cursor:not-allowed;filter:grayscale(1)}
+@media(max-width:800px){.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.product-image{height:clamp(300px,76vw,430px)}}
+@media(max-width:420px){.product-image{height:clamp(285px,78vw,350px)}}
 </style>
 </head>
 <body>
@@ -1081,11 +1095,10 @@ function productCard(p){
   return '<article class="product">'+
     '<div class="product-image" onclick="openProduct(\''+p.id+'\')">'+
       '<div class="product-image-track" data-product-id="'+p.id+'" onscroll="syncCardDots(this)">'+g.map((src,i)=>'<img src="'+img(src)+'" alt="'+p.name+' — image '+(i+1)+'" loading="'+(i===0?'eager':'lazy')+'">').join('')+'</div>'+
-      (g.length>1?'<button class="image-nav image-prev" aria-label="Previous image" onclick="event.stopPropagation();moveCardImage(this,-1)">‹</button><button class="image-nav image-next" aria-label="Next image" onclick="event.stopPropagation();moveCardImage(this,1)">›</button>':'')+
+
       '<button class="heart" aria-label="Add '+p.name+' to cart" title="Add to cart" onclick="event.stopPropagation();quickAddToCart(\''+p.id+'\')">♡</button>'+
     '</div>'+(g.length>1?'<div class="dots">'+g.map((_,i)=>'<button class="'+(i===0?'on':'')+'" aria-label="Show image '+(i+1)+'" onclick="event.stopPropagation();goCardImage(this,'+i+')"></button>').join('')+'</div>':'')+
     '<div class="product-info"><small>'+p.cat+(p.sub?' · '+p.sub:'')+'</small><h3>'+p.name+'</h3><div class="price">'+money(p.price)+'</div>'+
-    '<div class="swatches">'+(p.colors||[]).map(c=>'<span class="swatch" style="background:'+c[1]+'" title="'+c[0]+'"></span>').join('')+'</div>'+
     '<div class="actions"><button onclick="event.stopPropagation();openProduct(\''+p.id+'\')">Buy now</button><button onclick="event.stopPropagation();openProduct(\''+p.id+'\')">View details</button></div>'+(available.length?'':'<small class="stock-note">Currently unavailable</small>')+'</div></article>';
 }
 function cardTrack(el){return el&&el.querySelector('.product-image-track');}
@@ -1122,18 +1135,49 @@ function escapeProductText(value){return String(value||'').replace(/[&<>\"']/g,c
 function plainProductDescription(html){const node=document.createElement('div');node.innerHTML=String(html||'');node.querySelectorAll('script,style').forEach(el=>el.remove());return (node.textContent||node.innerText||'').replace(/\s+/g,' ').trim();}
 function selectedVariant(p){return (p.variants||[]).find(v=>(p.options||[]).every((o,i)=>(v['option'+(i+1)]||'')===(selectedVariantOptions[i]||'')));}
 function variantCanBeSelected(index,value){const p=selectedProduct;return (p.variants||[]).some(v=>v.available!==false&&(p.options||[]).every((o,i)=>i===index?(v['option'+(i+1)]||'')===value:(selectedVariantOptions[i]||'')===(v['option'+(i+1)]||'')));}
+function colourValue(name){
+ const key=String(name||'').trim().toLowerCase();
+ const known={'black':'#171717','white':'#ffffff','ivory':'#f2eadb','cream':'#eee1c9','beige':'#c9ad8b','nude':'#c99b7b','brown':'#70452f','chocolate':'#4b2b20','red':'#c62828','burgundy':'#6d1832','wine':'#722f37','pink':'#e7a7b5','blush':'#d9a0a0','rose':'#c98a8a','purple':'#744a91','lavender':'#b7a0d3','blue':'#4779ad','navy':'#1e3154','green':'#527b55','olive':'#77733c','yellow':'#e4c64e','orange':'#d97835','grey':'#888888','gray':'#888888'};
+ if(known[key])return known[key];
+ if(key.includes('black'))return '#171717';
+ if(key.includes('white')||key.includes('ivory'))return '#f2eadb';
+ if(key.includes('pink')||key.includes('blush'))return '#d9a0a0';
+ if(key.includes('blue'))return '#4779ad';
+ if(key.includes('red')||key.includes('wine'))return '#8d263b';
+ if(key.includes('green'))return '#527b55';
+ if(key.includes('brown')||key.includes('chocolate'))return '#70452f';
+ return '#b9aaa0';
+}
+function isColourOption(option){return /colou?r|shade/i.test(option&&option.name||'');}
 function renderVariantOptions(){
  const p=selectedProduct,groups=(p.options||[]).filter(o=>Array.isArray(o.values)&&o.values.length>1);
- $('variantOptions').innerHTML=groups.map(o=>{const index=p.options.indexOf(o),current=selectedVariantOptions[index]||'';return '<div class="variant-group"><div class="label"><span>'+escapeProductText(o.name)+'</span><b>'+escapeProductText(current||'Choose an option')+'</b></div><div class="variant-values">'+o.values.map(value=>'<button class="size '+(current===value?'on':'')+'" '+(variantCanBeSelected(index,value)?'':'disabled')+' onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')">'+escapeProductText(value)+'</button>').join('')+'</div></div>';}).join('');
+ $('variantOptions').innerHTML=groups.map(o=>{
+  const index=p.options.indexOf(o),current=selectedVariantOptions[index]||'';
+  if(isColourOption(o)){
+   const availableValues=o.values.filter(value=>(p.variants||[]).some(v=>v.available!==false&&(v['option'+(index+1)]||'')===value));
+   return '<div class="variant-group"><div class="label"><span>Colour</span><b>'+escapeProductText(current||'Choose a colour')+'</b></div><div class="colours">'+o.values.map(value=>{
+    const available=availableValues.includes(value);
+    return '<button type="button" class="colour '+(current===value?'on':'')+'" style="background:'+colourValue(value)+'" title="'+escapeProductText(value)+(available?'':' — unavailable')+'" aria-label="Select '+escapeProductText(value)+'" aria-pressed="'+(current===value)+'" '+(available?'':'disabled')+' onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')"></button>';
+   }).join('')+'</div></div>';
+  }
+  return '<div class="variant-group"><div class="label"><span>'+escapeProductText(o.name)+'</span><b>'+escapeProductText(current||'Choose an option')+'</b></div><div class="variant-values">'+o.values.map(value=>'<button class="size '+(current===value?'on':'')+'" '+(variantCanBeSelected(index,value)?'':'disabled')+' onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')">'+escapeProductText(value)+'</button>').join('')+'</div></div>';
+ }).join('');
  const v=selectedVariant(p);$('detailPrice').textContent=money(v?Number(v.price)||0:p.price);$('detailAvailability').textContent=v?(v.available===false?'Sold out':'Available to order'):'Select an available combination';$('buyNowButton').disabled=!v||v.available===false;
 }
-function pickVariantOption(index,encoded){const value=decodeURIComponent(encoded);selectedVariantOptions[index]=value;const p=selectedProduct;const match=(p.variants||[]).find(v=>v.available!==false&&(p.options||[]).every((o,i)=>i===index?(v['option'+(i+1)]||'')===value:(selectedVariantOptions[i]||'')===(v['option'+(i+1)]||'')));if(match)(p.options||[]).forEach((o,i)=>selectedVariantOptions[i]=match['option'+(i+1)]||'');renderVariantOptions();}
+function pickVariantOption(index,encoded){
+ const value=decodeURIComponent(encoded),p=selectedProduct;
+ selectedVariantOptions[index]=value;
+ const match=(p.variants||[]).find(v=>v.available!==false&&(v['option'+(index+1)]||'')===value&&(p.options||[]).every((o,i)=>i===index||!selectedVariantOptions[i]||(v['option'+(i+1)]||'')===selectedVariantOptions[i]))
+  ||(p.variants||[]).find(v=>v.available!==false&&(v['option'+(index+1)]||'')===value);
+ if(match)(p.options||[]).forEach((o,i)=>selectedVariantOptions[i]=match['option'+(i+1)]||'');
+ renderVariantOptions();
+}
 function renderDetail(){
  const p=selectedProduct,description=plainProductDescription(p.description);
  $('detailContent').innerHTML='<div class="detail"><div class="gallery"><div class="main-photo"><img id="mainPhoto" src="'+img(activeGallery[photoIndex])+'" alt="'+escapeProductText(p.name)+'"><button class="arrow prev" onclick="movePhoto(-1)" aria-label="Previous photo">‹</button><button class="arrow next" onclick="movePhoto(1)" aria-label="Next photo">›</button></div><div class="thumbs">'+activeGallery.map((f,i)=>'<button class="thumb '+(i===photoIndex?'on':'')+'" onclick="photoIndex='+i+';refreshPhoto()" aria-label="View image '+(i+1)+'"><img src="'+img(f)+'" alt=""></button>').join('')+'</div></div>'+
  '<div class="detail-copy"><div class="eyebrow">'+escapeProductText(p.cat)+(p.sub?' · '+escapeProductText(p.sub):'')+'</div><h2>'+escapeProductText(p.name)+'</h2><div class="price" id="detailPrice">'+money(p.price)+'</div><p class="fit-note">'+escapeProductText(description||'Choose from the available options below.')+'</p>'+
  '<div id="variantOptions"></div><div class="variant-status" id="detailAvailability" aria-live="polite"></div><div class="err" id="variantError" aria-live="polite"></div><button class="btn wide" id="buyNowButton" style="margin-top:16px" onclick="buyNow()">Buy now</button><button class="btn ghost wide" style="margin-top:8px" onclick="addFromDetail()">Add to cart</button>'+
- '<div class="product-detail-note">Secure payment is completed through Shopify. Buy Now purchases this selected item separately from your shopping bag.</div><div class="detail-accordions"><div class="acc" onclick="toggleAcc(this)">Product information <span>＋</span></div><div class="acc-body">'+escapeProductText(description||'No additional product description has been supplied.')+'</div><div class="acc" onclick="toggleAcc(this)">Delivery &amp; packaging <span>＋</span></div><div class="acc-body">Delivery options and fees are confirmed during Shopify checkout.</div></div></div></div>';
+ '<div class="product-detail-note">Choose an available colour and size before adding this item to your shopping bag.</div><div class="detail-accordions"><div class="acc" onclick="toggleAcc(this)">Product information <span>＋</span></div><div class="acc-body">'+escapeProductText(description||'No additional product description has been supplied.')+'</div><div class="acc" onclick="toggleAcc(this)">Delivery &amp; packaging <span>＋</span></div><div class="acc-body">Delivery options and fees are confirmed during Shopify checkout.</div></div></div></div>';
  renderVariantOptions();
 }
 

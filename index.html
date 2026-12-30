@@ -744,6 +744,24 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 .category-hero-dots span.active{background:#fff;opacity:1}
 @media(max-width:800px){.category-section{padding:0 14px;margin-bottom:16px}.category-nav{gap:22px;padding:13px 2px 12px}.category-nav .cat b{font-size:11px}.category-hero{min-height:clamp(220px,62vw,330px)}.category-hero-copy{padding:22px 18px 26px}.category-hero-copy h1{font-size:32px}.category-hero-copy p{font-size:12px;margin-bottom:13px}.category-hero-links{gap:7px 13px}.category-hero-links button{font-size:11px}}
 
+
+/* Category names sit above the original photographic category cards. */
+.category-section{width:100%;max-width:none;margin:38px auto 58px;padding:0 4.5%}
+.category-name-nav{display:flex;align-items:center;gap:25px;overflow-x:auto;white-space:nowrap;padding:8px 2px 13px;margin-bottom:22px;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.category-name-nav::-webkit-scrollbar{display:none}
+.category-name{flex:0 0 auto;padding:4px 0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:12px;letter-spacing:.05em;white-space:nowrap}
+.category-name.active{color:var(--gold2);border-bottom-color:var(--gold)}
+.category-section .section-head{margin-bottom:25px}
+.category-section .category-slider{display:flex;align-items:stretch;gap:24px;overflow-x:auto;overflow-y:hidden;padding:12px 12% 28px 0;scroll-snap-type:x mandatory;scroll-padding-left:0;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#D0A98B transparent;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;cursor:grab;isolation:isolate}
+.category-section .category-slider:active{cursor:grabbing}
+.category-section .cat{position:relative;left:calc(var(--card-index,0)*14px);z-index:calc(10 + var(--card-index,0));isolation:isolate;flex:0 0 min(86%,900px);height:clamp(500px,58vw,740px);margin:0;overflow:hidden;background:#F0DFCE;text-align:left;border:6px solid #fff;border-radius:3px;box-shadow:0 16px 38px rgba(33,23,19,.16);scroll-snap-align:start;transition:transform .48s,box-shadow .48s,border-color .48s}
+.category-section .cat img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;transition:transform .75s}
+.category-section .cat:after{display:block;content:"";position:absolute;inset:38% 0 0;background:linear-gradient(transparent,rgba(24,18,15,.76));pointer-events:none}
+.category-section .cat b{position:absolute;z-index:2;left:34px;right:24px;bottom:32px;color:#fff;font:400 clamp(27px,3.3vw,42px) Georgia,serif;text-shadow:0 2px 16px rgba(0,0,0,.3)}
+.category-section .cat:hover img{transform:scale(1.045)}
+@media(max-width:800px){.category-section{margin:28px auto 42px;padding:0 4%}.category-name-nav{gap:21px;margin-bottom:18px}.category-section .category-slider{gap:16px;padding:9px 10% 22px 0}.category-section .cat{flex-basis:90%;height:clamp(430px,118vw,590px);left:calc(var(--card-index,0)*9px);border-width:5px}.category-section .cat b{left:23px;bottom:24px;font-size:clamp(25px,6.5vw,35px)}}
+@media(max-width:420px){.category-section .category-slider{gap:12px;padding-right:8%}.category-section .cat{flex-basis:92%;height:460px}}
+
 </style>
 </head>
 <body>
@@ -802,7 +820,12 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 
 
 
-<section class="category-section" aria-label="Shop categories"><div class="category-slider category-nav" id="catGrid" aria-label="Swipe to browse categories"></div></section>
+<section class="category-section" aria-label="Explore categories">
+ <div class="category-name-nav" id="categoryNameNav" aria-label="Swipe horizontally to browse category names"></div>
+ <div class="section-head"><div class="eyebrow">Explore the collections</div><h2>Find your kind of lovely</h2></div>
+ <div class="category-slider" id="catGrid" aria-label="Swipe through category image cards"></div>
+ <div class="category-hint" aria-hidden="true"><span>Swipe or scroll to explore</span><span class="hint-line"></span><span>→</span></div>
+</section>
 <section class="category-landing" id="categoryLanding" hidden aria-live="polite"><div class="category-hero" id="categoryHero"><div class="category-hero-copy"><h1 id="categoryHeroTitle"></h1><p id="categoryHeroDescription"></p><div class="category-hero-links" id="categoryHeroLinks"></div></div><div class="category-hero-dots" id="categoryHeroDots"></div></div></section>
 <section class="section" id="shop">
   <div class="section-head">
@@ -1169,8 +1192,9 @@ function setCategory(cat, sub){
 
 function renderSide(){
  const list=['All',...TAXONOMY.map(t=>t.key)];
- $('sideLinks').innerHTML=list.map(c=>`<button class="side-link ${state.category===c?'active':''}" onclick="setCategory('${c}')">${c==='All'?'Shop All':c}</button>`).join('');
- $('catGrid').innerHTML=list.map(c=>`<button class="cat ${state.category===c?'active':''}" onclick="setCategory('${c}')"><b>${c==='All'?'Shop All':c}</b></button>`).join('');
+ $('sideLinks').innerHTML=list.map(cat=>`<button class="side-link ${state.category===cat?'active':''}" onclick="setCategory('${cat}')">${cat==='All'?'Shop All':cat}</button>`).join('');
+ $('categoryNameNav').innerHTML=list.map(cat=>`<button class="category-name ${state.category===cat?'active':''}" onclick="setCategory('${cat}')">${cat==='All'?'All':cat}</button>`).join('');
+ $('catGrid').innerHTML=TAXONOMY.map((tax,i)=>`<button class="cat" style="--card-index:${i}" onclick="setCategory('${tax.key}')"><img src="${img(tax.image)}" alt="${tax.key}" loading="lazy"><b>${tax.key==='Mens Underwear'?"Men's Underwear":tax.key}</b></button>`).join('');
 }
 
 function renderSubcats(){

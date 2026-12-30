@@ -1204,9 +1204,18 @@ function renderSide(){
 function renderSubcats(){
  const tax=TAXONOMY.find(t=>t.key===state.category);
  const hero=$('categoryCollectionHero');
- $('shop').classList.toggle('collection-active',!!tax);
- hero.hidden=!tax;
- if(!tax){$('subcats').innerHTML='';stopCollectionHero();return;}
+ const isAll=state.category==='All';
+ $('shop').classList.toggle('collection-active',!!tax||isAll);
+ hero.hidden=!(tax||isAll);
+ if(isAll){
+  $('collectionHeroTitle').textContent='All Delicates';
+  $('collectionHeroDescription').textContent='Explore every collection and find your kind of lovely.';
+  $('collectionHeroLinks').innerHTML='';
+  startAllCollectionHero();
+  $('subcats').innerHTML='';
+  return;
+ }
+ if(!tax){$('subcats').innerHTML='';stopCollectionHero();hero.hidden=true;return;}
  const links=tax.columns.find(x=>x.title==='STYLES')?.links||[];
  $('collectionHeroTitle').textContent=tax.key==='Bras'?'Bras & Bralettes':tax.key;
  $('collectionHeroDescription').textContent=categoryDescription(tax.key);
@@ -1347,6 +1356,23 @@ function startCollectionHero(tax){
  paintCollectionHero();
  if(collectionHeroImages.length>1)collectionHeroTimer=setInterval(()=>{
   if(state.category!==collectionHeroCategory)return;
+  collectionHeroIndex=(collectionHeroIndex+1)%collectionHeroImages.length;
+  paintCollectionHero();
+ },3000);
+}
+function startAllCollectionHero(){
+ const slides=TAXONOMY.map(tax=>{
+  const pool=PRODUCTS.filter(p=>p.cat===tax.key).flatMap(p=>(p.gallery||[p.img]).filter(Boolean));
+  const candidates=[...new Set(pool.length?pool:[tax.image?IMG_BASE+tax.image:''].filter(Boolean))];
+  return candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:'';
+ }).filter(Boolean);
+ const images=[...new Set(slides)];
+ if(collectionHeroCategory==='__all__'&&collectionHeroImages.join('|')===images.join('|'))return;
+ if(collectionHeroTimer){clearInterval(collectionHeroTimer);collectionHeroTimer=null;}
+ collectionHeroCategory='__all__';collectionHeroImages=images;collectionHeroIndex=0;
+ paintCollectionHero();
+ if(collectionHeroImages.length>1)collectionHeroTimer=setInterval(()=>{
+  if(state.category!=='All')return;
   collectionHeroIndex=(collectionHeroIndex+1)%collectionHeroImages.length;
   paintCollectionHero();
  },3000);

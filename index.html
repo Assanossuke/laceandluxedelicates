@@ -599,6 +599,19 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 .colour:disabled{opacity:.28;cursor:not-allowed;filter:grayscale(1)}
 @media(max-width:800px){.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.product-image{height:clamp(300px,76vw,430px)}}
 @media(max-width:420px){.product-image{height:clamp(285px,78vw,350px)}}
+
+/* Mobile product grid: let product photography run close to the screen edges. */
+@media(max-width:800px){
+  .section#shop{width:100%;margin:32px 0;padding:0}
+  .section#shop>.section-head{padding:0 14px}
+  .section#shop>.shop{padding:0 2px;gap:16px}
+  .section#shop .listing-top,
+  .section#shop .subcats{margin-left:10px;margin-right:10px}
+  .section#shop .products{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3px;row-gap:18px}
+  .section#shop .product-image{width:100%;height:clamp(300px,78vw,430px)}
+  .section#shop .product-info{padding:12px 8px 16px}
+}
+
 </style>
 </head>
 <body>

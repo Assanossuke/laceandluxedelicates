@@ -1659,12 +1659,7 @@ function openSetPicker(id){
  $('setPickerModal').classList.add('open');
 }
 function variantCanBeSelectedFor(p,index,value,values){return (p.variants||[]).some(v=>v.available!==false&&(v['option'+(index+1)]||'')===value&&meaningfulProductOptions(p).every(x=>x.index===index||!values[x.index]||(v['option'+(x.index+1)]||'')===values[x.index]));}
-function chooseSetOption(index,encoded){
- const p=PRODUCTS.find(x=>String(x.id)===String(window.setPickerState.id)),value=decodeURIComponent(encoded);window.setPickerState.values[index]=value;
- const match=(p.variants||[]).find(v=>v.available!==false&&meaningfulProductOptions(p).every(x=>!window.setPickerState.values[x.index]||(v['option'+(x.index+1)]||'')===window.setPickerState.values[x.index]));
- if(match)meaningfulProductOptions(p).forEach(x=>window.setPickerState.values[x.index]=match['option'+(x.index+1)]||'');
- openSetPicker(p.id);
-}
+function chooseSetOption(index,encoded,button){window.setPickerState.values[index]=decodeURIComponent(encoded);const group=button.parentElement;group.querySelectorAll('button').forEach(el=>el.classList.remove('on'));button.classList.add('on');}
 function closeSetPicker(){$('setPickerModal').classList.remove('open');}
 function confirmSetPicker(){
  const p=PRODUCTS.find(x=>String(x.id)===String(window.setPickerState.id)),values=window.setPickerState.values;

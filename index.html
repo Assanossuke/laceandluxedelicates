@@ -1970,13 +1970,33 @@ function colourValue(name){
 }
 function isColourOption(option){return /colou?r|shade/i.test(option&&option.name||'');}
 function renderVariantOptions(){const p=selectedProduct,groups=meaningfulProductOptions(p);$('variantOptions').innerHTML=groups.map(({option,index})=>{const current=selectedVariantOptions[index]||'',values=option.values.filter(value=>variantCanBeSelected(index,value));if(isColourOption(option))return '<div class="variant-group"><div class="label"><span>Colour</span><b>'+escapeProductText(current||'Choose a colour')+'</b></div><div class="colours">'+values.map(value=>'<button type="button" class="colour '+(current===value?'on':'')+'" style="background:'+colourValue(value)+'" title="'+escapeProductText(value)+'" onclick="pickVariantOption('+index+',&quot;'+encodeURIComponent(value)+'&quot;)"></button>').join('')+'</div></div>';return '<div class="variant-group"><div class="label"><span>'+escapeProductText(option.name||'Option')+'</span><b>'+escapeProductText(current||'Choose '+String(option.name||'option').toLowerCase())+'</b></div><div class="variant-values">'+values.map(value=>'<button type="button" class="size '+(current===value?'on':'')+'" onclick="pickVariantOption('+index+',&quot;'+encodeURIComponent(value)+'&quot;)">'+escapeProductText(value)+'</button>').join('')+'</div></div>';}).join('');const v=selectedVariant(p);$('detailPrice').textContent=money(v?Number(v.price)||0:p.price);$('buyNowButton').disabled=!v;$('addDetailButton').disabled=!v;}
-function galleryForVariant(p,variant){const records=p.imageRecords||[],all=(p.gallery||[p.img]).filter(Boolean);if(!variant||!records.length)return [...new Set(all)];const ci=(p.options||[]).findIndex(isColourOption);if(ci<0||!variant['option'+(ci+1)])return [...new Set(all)];const ids=(p.variants||[]).filter(v=>v.available!==false&&v['option'+(ci+1)]===variant['option'+(ci+1)]).map(v=>String(v.id));const matching=records.filter(im=>{const linked=(im.variant_ids||[]).map(String);return !linked.length||linked.some(id=>ids.includes(id));}).map(im=>im.src).filter(Boolean);const lead=records.find(im=>variant.image_id&&String(im.id)===String(variant.image_id));return lead&&lead.src?[lead.src,...matching.filter(src=>src!==lead.src)]:matching.length?[...new Set(matching)]:[...new Set(all)];}
+function galleryForVariant(p,variant){
+ const records=p.imageRecords||[],all=(p.gallery||[p.img]).filter(Boolean);
+ if(!variant||!records.length)return [...new Set(all)];
+ const lead=records.find(im=>variant.image_id&&String(im.id)===String(variant.image_id));
+ if(lead&&lead.src)return [lead.src,...records.filter(im=>im.src!==lead.src).map(im=>im.src)];
+ const linked=records.filter(im=>(im.variant_ids||[]).map(String).includes(String(variant.id))).map(im=>im.src).filter(Boolean);
+ if(linked.length)return [...new Set([...linked,...all.filter(src=>!linked.includes(src))])];
+ const ci=(p.options||[]).findIndex(isColourOption),colour=ci>=0?String(variant['option'+(ci+1)]||'').toLowerCase():'';
+ if(colour){const named=records.filter(im=>String(im.alt||'').toLowerCase().includes(colour)).map(im=>im.src).filter(Boolean);if(named.length)return [...new Set([...named,...all.filter(src=>!named.includes(src))])];}
+ return [...new Set(all)];
+}
+function galleryForOption(p,index,value,values=[]){
+ const group=meaningfulProductOptions(p),candidate=(p.variants||[]).find(v=>v.available!==false&&(v['option'+(index+1)]||'')===value&&group.every(o=>o.index===index||!values[o.index]||(v['option'+(o.index+1)]||'')===values[o.index]))||(p.variants||[]).find(v=>v.available!==false&&(v['option'+(index+1)]||'')===value);
+ return candidate?galleryForVariant(p,candidate):[...(p.gallery||[p.img]).filter(Boolean)];
+}
+
 function renderGallery(){
  const thumbs=$('productThumbs');if(!thumbs)return;
  thumbs.innerHTML=activeGallery.map((f,i)=>'<button type="button" class="thumb '+(i===photoIndex?'on':'')+'" onclick="photoIndex='+i+';refreshPhoto()" aria-label="View product image '+(i+1)+'"><img src="'+img(f)+'" alt=""></button>').join('');
  refreshPhoto();
 }
-function pickVariantOption(index,encoded){const value=decodeURIComponent(encoded),p=selectedProduct;selectedVariantOptions[index]=value;if(isColourOption(p.options[index])){const v=(p.variants||[]).find(x=>x.available!==false&&(x['option'+(index+1)]||'')===value&&meaningfulProductOptions(p).every(o=>o.index===index||!selectedVariantOptions[o.index]||(x['option'+(o.index+1)]||'')===selectedVariantOptions[o.index]))||(p.variants||[]).find(x=>x.available!==false&&(x['option'+(index+1)]||'')===value);const g=v&&galleryForVariant(p,v);if(g&&g.length){activeGallery=g;photoIndex=0;renderGallery();}}renderVariantOptions();}
+function pickVariantOption(index,encoded){
+ const value=decodeURIComponent(encoded),p=selectedProduct;selectedVariantOptions[index]=value;
+ if(isColourOption(p.options[index])){activeGallery=galleryForOption(p,index,value,selectedVariantOptions);photoIndex=0;renderGallery();}
+ renderVariantOptions();
+}
+
 function relatedProducts(p){
  const category=String(p.cat||'').toLowerCase(),sub=String(p.sub||'').toLowerCase();
  let candidates=PRODUCTS.filter(x=>x.id!==p.id);
@@ -2007,11 +2027,17 @@ function openSetPicker(id){
  const values=(p.options||[]).map(()=> '');
  window.setPickerState={id:p.id,values};
  const fields=meaningfulProductOptions(p).map(({option,index})=>'<div class="set-picker-field"><label>'+escapeProductText(option.name)+'</label><div class="'+(isColourOption(option)?'colours':'variant-values')+'">'+option.values.filter(value=>variantCanBeSelectedFor(p,index,value,values)).map(value=>'<button type="button" class="'+(isColourOption(option)?'colour':'size')+' '+(values[index]===value?'on':'')+'" '+(isColourOption(option)?'style="background:'+colourValue(value)+'"':'')+' onclick="chooseSetOption('+index+',&quot;'+encodeURIComponent(value)+'&quot;,this)">'+(isColourOption(option)?'':escapeProductText(value))+'</button>').join('')+'</div></div>').join('');
- $('setPickerContent').innerHTML='<div class="set-picker-head"><h3>'+escapeProductText(p.name)+'</h3><button onclick="closeSetPicker()">×</button></div><img class="set-picker-image" src="'+img(p.img)+'" alt=""><div>'+fields+'</div><button class="btn wide" onclick="confirmSetPicker()">Add piece to set</button>';
+ $('setPickerContent').innerHTML='<div class="set-picker-head"><h3>'+escapeProductText(p.name)+'</h3><button onclick="closeSetPicker()">×</button></div><img class="set-picker-image" id="setPickerImage" src="'+img(p.img)+'" alt=""><div>'+fields+'</div><button class="btn wide" onclick="confirmSetPicker()">Add piece to set</button>';
  $('setPickerModal').classList.add('open');
 }
 function variantCanBeSelectedFor(p,index,value,values){return (p.variants||[]).some(v=>v.available!==false&&(v['option'+(index+1)]||'')===value&&meaningfulProductOptions(p).every(x=>x.index===index||!values[x.index]||(v['option'+(x.index+1)]||'')===values[x.index]));}
-function chooseSetOption(index,encoded,button){window.setPickerState.values[index]=decodeURIComponent(encoded);const group=button.parentElement;group.querySelectorAll('button').forEach(el=>el.classList.remove('on'));button.classList.add('on');}
+function chooseSetOption(index,encoded,button){
+ const state=window.setPickerState,p=PRODUCTS.find(x=>String(x.id)===String(state.id));if(!p)return;
+ state.values[index]=decodeURIComponent(encoded);
+ const group=button.parentElement;group.querySelectorAll('button').forEach(el=>el.classList.remove('on'));button.classList.add('on');
+ if(isColourOption((p.options||[])[index])){const gallery=galleryForOption(p,index,state.values[index],state.values),image=$('setPickerImage');if(image&&gallery.length)image.src=img(gallery[0]);}
+}
+
 function closeSetPicker(){$('setPickerModal').classList.remove('open');}
 function confirmSetPicker(){
  const p=PRODUCTS.find(x=>String(x.id)===String(window.setPickerState.id)),values=window.setPickerState.values;

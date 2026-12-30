@@ -1097,7 +1097,7 @@ function productCard(p){
       '<div class="product-image-track" data-product-id="'+p.id+'" onscroll="syncCardDots(this)">'+g.map((src,i)=>'<img src="'+img(src)+'" alt="'+p.name+' — image '+(i+1)+'" loading="'+(i===0?'eager':'lazy')+'">').join('')+'</div>'+
 
       '<button class="heart" aria-label="Add '+p.name+' to cart" title="Add to cart" onclick="event.stopPropagation();quickAddToCart(\''+p.id+'\')">♡</button>'+
-    '</div>'+(g.length>1?'<div class="dots">'+g.map((_,i)=>'<button class="'+(i===0?'on':'')+'" aria-label="Show image '+(i+1)+'" onclick="event.stopPropagation();goCardImage(this,'+i+')"></button>').join('')+'</div>':'')+
+    '</div>'+'<div class="dots">'+g.map((_,i)=>'<button class="'+(i===0?'on':'')+'" aria-label="Show image '+(i+1)+'" '+(g.length>1?'onclick="event.stopPropagation();goCardImage(this,'+i+')"':'disabled')+'></button>').join('')+'</div>'+
     '<div class="product-info"><small>'+p.cat+(p.sub?' · '+p.sub:'')+'</small><h3>'+p.name+'</h3><div class="price">'+money(p.price)+'</div>'+
     '<div class="actions"><button onclick="event.stopPropagation();openProduct(\''+p.id+'\')">Buy now</button><button onclick="event.stopPropagation();openProduct(\''+p.id+'\')">View details</button></div>'+(available.length?'':'<small class="stock-note">Currently unavailable</small>')+'</div></article>';
 }

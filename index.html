@@ -720,6 +720,14 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 #productModal .detail-copy>.size-guide-accordion .acc{padding:15px 0}
 #productModal .detail-copy>.product-info-accordions{margin-top:24px}
 #productModal .detail-copy>.product-info-accordions .acc{padding:16px 0}
+
+/* Single-row, horizontally scrollable category names below the category cards. */
+.category-name-strip{display:flex;flex-wrap:nowrap;align-items:center;gap:24px;width:100%;overflow-x:auto;overflow-y:hidden;padding:8px 2px 13px;margin:0 0 22px;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.category-name-strip::-webkit-scrollbar{display:none}
+.category-name-strip .side-link{display:inline-flex;flex:0 0 auto;width:auto;padding:5px 0;border:0;border-bottom:2px solid transparent;color:var(--muted);font-size:12px;letter-spacing:.05em;white-space:nowrap}
+.category-name-strip .side-link.active{border-bottom-color:var(--gold);color:var(--gold2);font-weight:600}
+@media(max-width:800px){.category-name-strip{gap:20px;padding:8px 2px 12px;margin-bottom:18px}.category-name-strip .side-link{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -796,11 +804,7 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
   <div class="shop">
     <aside class="sidebar">
       <h3>Categories</h3>
-      <div class="side-links" id="sideLinks"></div>
-      <div class="filter-title">Filter by size</div>
-      <div class="chips" id="sizeFilter"></div>
-      <div class="filter-title">Price range</div>
-      <div class="chips" id="priceFilter"></div>
+      <div class="side-links category-name-strip" id="sideLinks" aria-label="Browse categories"></div>
     </aside>
     <div>
       <div class="listing-top">

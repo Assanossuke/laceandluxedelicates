@@ -891,6 +891,53 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 .product-page-open button:disabled{opacity:.4;cursor:not-allowed}.complete-look-intro{font-size:11px;color:var(--muted);margin:-4px 0 12px}.complete-look-card{position:relative}.complete-look-plus{position:absolute;z-index:1;top:8px;right:8px;width:25px;height:25px;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#111;border-radius:50%;font-size:19px}.complete-set-item{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);font-size:10px}.complete-set-item img{width:42px;height:52px;object-fit:cover}.complete-set-item span{flex:1}.complete-set-item button{border:0;background:none;color:var(--muted);font-size:10px}.you-may-like{padding:26px 20px 42px;border-top:1px solid var(--line)}.you-may-like h2{font:400 24px 'Cormorant Garamond',serif;margin:0 0 16px}
 .set-picker-modal{position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:18px}.set-picker-modal.open{display:flex}.set-picker-card{background:var(--panel);color:var(--cream);width:min(430px,100%);max-height:86vh;overflow:auto;padding:18px;border:1px solid var(--line2)}.set-picker-head{display:flex;justify-content:space-between;align-items:center}.set-picker-head h3{font-size:16px;font-weight:500}.set-picker-head button{border:0;background:none;color:inherit;font-size:24px}.set-picker-image{width:82px;height:100px;object-fit:cover;margin:12px 0}.set-picker-field{margin:12px 0}.set-picker-field label{display:block;font-size:11px;margin-bottom:9px}
 @media(max-width:700px){.product-purchase-line .btn{min-width:104px}.product-page-open .thumbs .thumb{width:68px;height:80px;flex-basis:68px}}
+
+/* Product detail mobile theme + gallery corrections */
+#productModal.shade{background:var(--black)!important;color:var(--cream)!important}
+#productModal .modal{background:var(--panel)!important;color:var(--cream)!important}
+#productModal .product-page-open{background:var(--panel)!important}
+#productModal .product-page-top{background:var(--panel)!important;border-color:var(--line)!important}
+#productModal .product-back,#productModal .product-page-bag{color:var(--cream)!important;font-family:Manrope,Arial,sans-serif}
+#productModal .product-page-bag{display:flex;align-items:flex-start;gap:5px;font-size:12px}
+#productModal .product-page-bag svg{width:22px;height:22px;fill:none;stroke:var(--gold2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#productModal .gallery{background:var(--panel)!important}
+#productModal .main-photo{background:var(--panel2)!important}
+#productModal .main-photo img{object-fit:contain!important;object-position:center!important}
+#productModal .thumbs{display:flex!important;gap:8px!important;margin:10px 0 0!important;padding:0 14px 12px!important;overflow-x:auto!important;border:0!important;min-height:88px}
+#productModal .thumbs .thumb{display:block!important;flex:0 0 68px!important;width:68px!important;height:80px!important;min-width:68px!important;border:1px solid var(--line2)!important;border-radius:0!important;background:var(--panel2)!important;opacity:.62!important;overflow:hidden!important}
+#productModal .thumbs .thumb img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#productModal .thumbs .thumb.on{opacity:1!important;border:1px solid var(--gold2)!important}
+#productModal .detail-copy{background:var(--panel)!important;color:var(--cream)!important;padding:24px 20px 48px!important}
+#productModal .detail-copy h1{font:400 30px/1.16 'Cormorant Garamond',Georgia,serif!important;color:var(--cream)!important}
+#productModal .detail-copy h2,#productModal .detail-copy h3{font-family:'Cormorant Garamond',Georgia,serif!important;color:var(--cream)!important}
+#productModal .detail-copy .price{color:var(--gold2)!important;font-family:Manrope,Arial,sans-serif!important}
+#productModal .detail-copy .eyebrow{color:var(--gold)!important}
+#productModal .variant-group .label{color:var(--gold2)!important;font-family:Manrope,Arial,sans-serif!important}
+#productModal .variant-group .label b{color:var(--cream)!important}
+#productModal .size{background:transparent!important;color:var(--cream)!important;border-color:var(--line2)!important}
+#productModal .size.on{background:var(--gold)!important;color:var(--black)!important;border-color:var(--gold)!important}
+#productModal .colour{border-color:var(--panel)!important}
+#productModal .acc{color:var(--cream)!important;border-color:var(--line)!important}
+#productModal .acc-body{color:var(--muted)!important}
+#productModal .complete-look-card{color:var(--cream)!important}
+#productModal .complete-look-card span,#productModal .complete-look-card b{color:var(--cream)!important}
+#productModal .complete-look-intro{color:var(--muted)!important}
+#productModal #buyNowButton{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;min-height:44px!important;margin:0!important;background:var(--gold)!important;color:var(--black)!important;border:1px solid var(--gold)!important;z-index:auto!important}
+#productModal .product-purchase-line{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0 20px}
+#productModal .product-buy-row{margin-top:14px}
+#productModal .product-add-icon{background:transparent!important;color:var(--cream)!important;border-color:var(--line2)!important}
+#productModal .product-add-icon svg{stroke:var(--gold2)!important}
+@media(max-width:800px){
+ #productModal.shade{padding:0!important}
+ #productModal .modal{width:100%!important;max-width:none!important}
+ #productModal .detail{display:block!important;padding:0!important}
+ #productModal .gallery{padding:0 0 4px!important}
+ #productModal .main-photo{height:clamp(350px,112vw,520px)!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
+ #productModal .detail-copy{padding:24px 20px 48px!important}
+ #productModal .detail-copy h1{font-size:30px!important}
+ #productModal #buyNowButton{position:static!important;bottom:auto!important;left:auto!important;right:auto!important}
+ #productModal .thumbs .thumb{width:68px!important;height:80px!important;flex-basis:68px!important}
+}
 </style>
 </head>
 <body>
@@ -1639,7 +1686,7 @@ function relatedProducts(p){
 }
 function addRelatedProduct(id){openProduct(id);}
 function renderDetail(){const p=selectedProduct,description=plainProductDescription(p.description),related=relatedProducts(p),sameSub=PRODUCTS.filter(x=>x.id!==p.id&&p.sub&&String(x.sub||'').toLowerCase()===String(p.sub).toLowerCase()).slice(0,12);activeGallery=galleryForVariant(p,null);photoIndex=0;detailQuantity=1;
-$('detailContent').innerHTML='<div class="product-page-top"><button class="product-back" onclick="closeProductPage()">← Back to shopping</button><button class="product-page-bag" onclick="openCart()">♧ <span id="detailBagCount">'+cartQty()+'</span></button></div>'+
+$('detailContent').innerHTML='<div class="product-page-top"><button class="product-back" onclick="closeProductPage()">← Back to shopping</button><button class="product-page-bag" aria-label="Shopping bag" onclick="openCart()"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span id="detailBagCount">'+cartQty()+'</span></button></div>'+
 '<div class="detail"><div class="gallery"><div class="main-photo" id="mainPhotoSwipe" ontouchstart="startPhotoSwipe(event)" ontouchend="endPhotoSwipe(event)"><img id="mainPhoto" src="'+img(activeGallery[0]||p.img)+'" alt="'+escapeProductText(p.name)+'"></div><div class="thumbs" id="productThumbs"></div></div>'+
 '<div class="detail-copy"><div class="eyebrow">'+escapeProductText(p.cat)+(p.sub?' · '+escapeProductText(p.sub):'')+'</div><h1>'+escapeProductText(p.name)+'</h1><div class="product-purchase-line"><button class="btn" id="buyNowButton" onclick="buyNow()" disabled>Buy now</button><div class="price" id="detailPrice">'+money(p.price)+'</div></div><div id="variantOptions"></div><div class="err" id="variantError"></div>'+
 '<section class="complete-look"><h2>Complete the set</h2><p class="complete-look-intro">Tap + to choose the colour and size of each piece.</p><div class="complete-look-track">'+(related.length?related.map(x=>'<button class="complete-look-card" onclick="openSetPicker('+x.id+')"><span class="complete-look-plus">＋</span><img src="'+img(x.img)+'" alt="'+escapeProductText(x.name)+'"><span>'+escapeProductText(x.name)+'</span><b>'+money(x.price)+'</b></button>').join(''):'<p class="complete-look-empty">More matching pieces coming soon.</p>')+'</div><div id="completeSetSelected"></div></section>'+

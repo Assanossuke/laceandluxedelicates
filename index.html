@@ -938,6 +938,48 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
  #productModal #buyNowButton{position:static!important;bottom:auto!important;left:auto!important;right:auto!important}
  #productModal .thumbs .thumb{width:68px!important;height:80px!important;flex-basis:68px!important}
 }
+
+/* Final product detail visual reset: keep the store's dark / gold palette */
+#productModal.shade.open{background:rgba(0,0,0,.72)!important;color:var(--cream)!important}
+#productModal.shade.open>.modal{background:var(--panel)!important;color:var(--cream)!important}
+#productModal.shade.open .product-page-top,
+#productModal.shade.open .gallery,
+#productModal.shade.open .detail-copy{background:var(--panel)!important;color:var(--cream)!important}
+#productModal.shade.open .detail-copy *{color:inherit}
+#productModal.shade.open .detail-copy .eyebrow{color:var(--gold2)!important}
+#productModal.shade.open .detail-copy .price{color:var(--gold2)!important}
+#productModal.shade.open .detail-copy h1,
+#productModal.shade.open .detail-copy h2{font-family:'Cormorant Garamond',Georgia,serif!important;color:var(--cream)!important}
+#productModal.shade.open .complete-look h2,
+#productModal.shade.open .you-may-like h2{font-size:28px!important;color:var(--cream)!important}
+#productModal.shade.open .complete-look-card{flex:0 0 calc((100vw - 52px)/2)!important;max-width:220px!important;color:var(--cream)!important}
+#productModal.shade.open .complete-look-card img{width:100%!important;height:clamp(250px,78vw,330px)!important;object-fit:cover!important;background:var(--panel2)!important}
+#productModal.shade.open .complete-look-card span,
+#productModal.shade.open .complete-look-card b{color:var(--cream)!important}
+#productModal.shade.open .complete-look-intro{color:var(--muted)!important}
+#productModal.shade.open .variant-group .label{color:var(--gold2)!important}
+#productModal.shade.open .variant-group .label b{color:var(--cream)!important}
+#productModal.shade.open .size{color:var(--cream)!important;background:var(--panel2)!important;border-color:var(--line2)!important}
+#productModal.shade.open .size.on{color:var(--black)!important;background:var(--gold)!important;border-color:var(--gold)!important}
+#productModal.shade.open .acc{color:var(--cream)!important;border-color:var(--line2)!important}
+#productModal.shade.open .acc-body{color:var(--muted)!important}
+#productModal.shade.open .product-purchase-line{display:flex;align-items:center;justify-content:flex-start;gap:18px}
+#productModal.shade.open #buyNowButton{position:static!important;width:auto!important;min-height:46px!important;background:var(--gold)!important;color:var(--black)!important;border:1px solid var(--gold)!important;opacity:1!important}
+#productModal.shade.open #buyNowButton:disabled{opacity:.55!important}
+#productModal.shade.open .product-buy-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#productModal.shade.open .product-add-icon{display:flex;align-items:center;justify-content:center;gap:9px;width:auto;min-width:54px;min-height:46px;padding:0 16px;background:var(--gold)!important;color:var(--black)!important;border:1px solid var(--gold)!important}
+#productModal.shade.open .product-add-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#productModal.shade.open .product-add-icon:disabled{opacity:.5!important}
+#productModal.shade.open .product-select-hint{margin:0;color:var(--muted)!important;font-size:11px}
+#productModal.shade.open .detail-quantity{color:var(--cream)!important}
+#productModal.shade.open .detail-quantity button{color:var(--gold2)!important}
+#productModal.shade.open .detail-quantity output{color:var(--cream)!important}
+#productModal.shade.open .thumbs .thumb{opacity:.75!important}
+#productModal.shade.open .thumbs .thumb.on{border-color:var(--gold2)!important;opacity:1!important}
+@media(max-width:800px){
+ #productModal.shade.open .complete-look-card{flex-basis:calc((100vw - 52px)/2)!important}
+ #productModal.shade.open .complete-look-card img{height:clamp(250px,78vw,330px)!important}
+}
 </style>
 </head>
 <body>
@@ -1690,7 +1732,7 @@ $('detailContent').innerHTML='<div class="product-page-top"><button class="produ
 '<div class="detail"><div class="gallery"><div class="main-photo" id="mainPhotoSwipe" ontouchstart="startPhotoSwipe(event)" ontouchend="endPhotoSwipe(event)"><img id="mainPhoto" src="'+img(activeGallery[0]||p.img)+'" alt="'+escapeProductText(p.name)+'"></div><div class="thumbs" id="productThumbs"></div></div>'+
 '<div class="detail-copy"><div class="eyebrow">'+escapeProductText(p.cat)+(p.sub?' · '+escapeProductText(p.sub):'')+'</div><h1>'+escapeProductText(p.name)+'</h1><div class="product-purchase-line"><button class="btn" id="buyNowButton" onclick="buyNow()" disabled>Buy now</button><div class="price" id="detailPrice">'+money(p.price)+'</div></div><div id="variantOptions"></div><div class="err" id="variantError"></div>'+
 '<section class="complete-look"><h2>Complete the set</h2><p class="complete-look-intro">Tap + to choose the colour and size of each piece.</p><div class="complete-look-track">'+(related.length?related.map(x=>'<button class="complete-look-card" onclick="openSetPicker('+x.id+')"><span class="complete-look-plus">＋</span><img src="'+img(x.img)+'" alt="'+escapeProductText(x.name)+'"><span>'+escapeProductText(x.name)+'</span><b>'+money(x.price)+'</b></button>').join(''):'<p class="complete-look-empty">More matching pieces coming soon.</p>')+'</div><div id="completeSetSelected"></div></section>'+
-'<div class="detail-quantity"><span>Quantity</span><div><button onclick="changeDetailQuantity(-1)">−</button><output id="detailQuantity">1</output><button onclick="changeDetailQuantity(1)">+</button></div></div><div class="product-buy-row"><button class="product-add-icon" id="addDetailButton" onclick="addFromDetail()" aria-label="Add to bag" disabled>♧</button></div>'+
+'<div class="detail-quantity"><span>Quantity</span><div><button onclick="changeDetailQuantity(-1)">−</button><output id="detailQuantity">1</output><button onclick="changeDetailQuantity(1)">+</button></div></div><div class="product-buy-row"><button class="product-add-icon" id="addDetailButton" onclick="addFromDetail()" aria-label="Add selected product to shopping bag" title="Add to bag" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span>Add to bag</span></button><p class="product-select-hint" id="productSelectHint">Choose the available colour and size to continue.</p></div>'+
 '<div class="detail-accordions product-info-accordions"><div class="acc" onclick="toggleAcc(this)">Product details <span>＋</span></div><div class="acc-body">'+escapeProductText(description||'Product details have not yet been provided for this item.')+'</div><div class="acc" onclick="toggleAcc(this)">Fit &amp; size information <span>＋</span></div><div class="acc-body">'+escapeProductText((p.options||[]).filter(o=>/size|band|cup/i.test(o.name||'')).map(o=>o.name+': '+o.values.join(', ')).join(' · ')||'Choose from the available options above.')+'</div><div class="acc" onclick="toggleAcc(this)">Fabric &amp; construction <span>＋</span></div><div class="acc-body">'+'Fabric composition and construction details will appear here when supplied in the product information.'+'</div><div class="acc" onclick="toggleAcc(this)">Care instructions <span>＋</span></div><div class="acc-body">Follow the care instructions supplied on the product label.</div><div class="acc" onclick="toggleAcc(this)">Delivery &amp; returns <span>＋</span></div><div class="acc-body">Delivery options and applicable return conditions are shown during Shopify checkout and in the store policies.</div></div></div></div>'+
 '<section class="you-may-like"><h2>You may also like</h2><div class="complete-look-track">'+(sameSub.length?sameSub.map(x=>'<button class="complete-look-card" onclick="openProduct('+x.id+')"><img src="'+img(x.img)+'" alt="'+escapeProductText(x.name)+'"><span>'+escapeProductText(x.name)+'</span><b>'+money(x.price)+'</b></button>').join(''):'<p class="complete-look-empty">More styles in this subcategory coming soon.</p>')+'</div></section>';renderVariantOptions();renderGallery();}
 function changeDetailQuantity(delta){detailQuantity=Math.max(1,Math.min(20,detailQuantity+delta));const out=$('detailQuantity');if(out)out.textContent=detailQuantity;}

@@ -1591,8 +1591,7 @@ function render(){
 function openProduct(id,fromHistory=false){
   selectedProduct=PRODUCTS.find(p=>p.id===String(id));if(!selectedProduct)return;
   photoIndex=0;activeGallery=(selectedProduct.gallery||[selectedProduct.img]).filter(Boolean);
-  const first=(selectedProduct.variants||[]).find(v=>v.available!==false)||(selectedProduct.variants||[])[0];
-  selectedVariantOptions={};(selectedProduct.options||[]).forEach((o,i)=>{if(first)selectedVariantOptions[i]=first['option'+(i+1)]||'';});
+  selectedVariantOptions={};completeSetSelections=[];detailQuantity=1;
   renderDetail();
   $('productModal').classList.add('open','product-page-open');
   document.body.style.overflow='hidden';
@@ -1655,7 +1654,7 @@ function openSetPicker(id){
  if(completeSetSelections.length>=6){showToast('You can add up to six pieces');return;}
  const values=(p.options||[]).map(()=> '');
  window.setPickerState={id:p.id,values};
- const fields=meaningfulProductOptions(p).map(({option,index})=>'<div class="set-picker-field"><label>'+escapeProductText(option.name)+'</label><div class="'+(isColourOption(option)?'colours':'variant-values')+'">'+option.values.filter(value=>variantCanBeSelectedFor(p,index,value,values)).map(value=>'<button type="button" class="'+(isColourOption(option)?'colour':'size')+' '+(values[index]===value?'on':'')+'" '+(isColourOption(option)?'style="background:'+colourValue(value)+'"':'')+' onclick="chooseSetOption('+index+',&quot;'+encodeURIComponent(value)+'&quot;)">'+(isColourOption(option)?'':escapeProductText(value))+'</button>').join('')+'</div></div>').join('');
+ const fields=meaningfulProductOptions(p).map(({option,index})=>'<div class="set-picker-field"><label>'+escapeProductText(option.name)+'</label><div class="'+(isColourOption(option)?'colours':'variant-values')+'">'+option.values.filter(value=>variantCanBeSelectedFor(p,index,value,values)).map(value=>'<button type="button" class="'+(isColourOption(option)?'colour':'size')+' '+(values[index]===value?'on':'')+'" '+(isColourOption(option)?'style="background:'+colourValue(value)+'"':'')+' onclick="chooseSetOption('+index+',&quot;'+encodeURIComponent(value)+'&quot;,this)">'+(isColourOption(option)?'':escapeProductText(value))+'</button>').join('')+'</div></div>').join('');
  $('setPickerContent').innerHTML='<div class="set-picker-head"><h3>'+escapeProductText(p.name)+'</h3><button onclick="closeSetPicker()">×</button></div><img class="set-picker-image" src="'+img(p.img)+'" alt=""><div>'+fields+'</div><button class="btn wide" onclick="confirmSetPicker()">Add piece to set</button>';
  $('setPickerModal').classList.add('open');
 }

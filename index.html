@@ -1225,6 +1225,24 @@ body.product-view-open{position:fixed!important;width:100%!important;inset:0!imp
     column-gap: 20px;
   }
 }
+
+/* Keep the Complete the Set picker above the full-screen product page. */
+body.product-view-open .set-picker-modal.open {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10001 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: auto !important;
+}
+body.product-view-open .set-picker-card {
+  position: relative !important;
+  z-index: 10002 !important;
+  max-height: min(86vh, 760px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+}
 </style>
 </head>
 <body>

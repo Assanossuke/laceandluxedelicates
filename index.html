@@ -720,48 +720,6 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 #productModal .detail-copy>.size-guide-accordion .acc{padding:15px 0}
 #productModal .detail-copy>.product-info-accordions{margin-top:24px}
 #productModal .detail-copy>.product-info-accordions .acc{padding:16px 0}
-
-.category-section{margin:0 auto 22px;padding:0 16px;max-width:1320px}
-.category-nav{display:flex;gap:26px;align-items:center;overflow-x:auto;white-space:nowrap;padding:14px 2px 13px;scrollbar-width:none;border-bottom:1px solid var(--line);scroll-snap-type:x proximity}
-.category-nav::-webkit-scrollbar{display:none}
-.category-nav .cat{position:relative;left:auto;z-index:auto;flex:0 0 auto;height:auto;min-height:0;margin:0;padding:5px 0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;color:var(--cream);font:500 12px Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;scroll-snap-align:start}
-.category-nav .cat:before,.category-nav .cat:after{display:none}
-.category-nav .cat img{display:none}
-.category-nav .cat b{position:static;display:block;padding:0;color:var(--muted);font:500 12px Arial,sans-serif;letter-spacing:.06em;text-shadow:none;white-space:nowrap}
-.category-nav .cat.active b,.category-nav .cat:hover b{color:var(--gold2)}
-.category-nav .cat.active:after{display:block;position:absolute;inset:auto 0 -14px;height:2px;background:var(--gold);content:""}
-.category-landing{margin:0 0 28px}
-.category-hero{position:relative;min-height:clamp(230px,34vw,390px);display:flex;align-items:flex-end;overflow:hidden;background:#6d5552 center 35%/cover no-repeat;isolation:isolate}
-.category-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,12,12,.56),rgba(15,12,12,.08) 85%),linear-gradient(0deg,rgba(10,8,8,.48),transparent 65%);z-index:-1}
-.category-hero-copy{width:100%;padding:30px clamp(20px,5vw,64px) 28px;color:#fff}
-.category-hero-copy h1{font:400 clamp(30px,4vw,48px) Georgia,serif;margin:0 0 8px}
-.category-hero-copy p{font-size:14px;line-height:1.5;margin:0 0 18px;max-width:620px;color:#fff}
-.category-hero-links{display:flex;flex-wrap:wrap;gap:8px 18px}
-.category-hero-links button{padding:0 0 3px;border:0;border-bottom:1px solid rgba(255,255,255,.85);background:transparent;color:#fff;font-size:12px}
-.category-hero-links button.active{border-bottom-width:2px;font-weight:700}
-.category-hero-dots{position:absolute;right:20px;bottom:16px;display:flex;gap:8px}
-.category-hero-dots span{width:7px;height:7px;border:1px solid #fff;border-radius:50%;opacity:.65}
-.category-hero-dots span.active{background:#fff;opacity:1}
-@media(max-width:800px){.category-section{padding:0 14px;margin-bottom:16px}.category-nav{gap:22px;padding:13px 2px 12px}.category-nav .cat b{font-size:11px}.category-hero{min-height:clamp(220px,62vw,330px)}.category-hero-copy{padding:22px 18px 26px}.category-hero-copy h1{font-size:32px}.category-hero-copy p{font-size:12px;margin-bottom:13px}.category-hero-links{gap:7px 13px}.category-hero-links button{font-size:11px}}
-
-
-/* Category names sit above the original photographic category cards. */
-.category-section{width:100%;max-width:none;margin:38px auto 58px;padding:0 4.5%}
-.category-name-nav{display:flex;align-items:center;gap:25px;overflow-x:auto;white-space:nowrap;padding:8px 2px 13px;margin-bottom:22px;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.category-name-nav::-webkit-scrollbar{display:none}
-.category-name{flex:0 0 auto;padding:4px 0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:12px;letter-spacing:.05em;white-space:nowrap}
-.category-name.active{color:var(--gold2);border-bottom-color:var(--gold)}
-.category-section .section-head{margin-bottom:25px}
-.category-section .category-slider{display:flex;align-items:stretch;gap:24px;overflow-x:auto;overflow-y:hidden;padding:12px 12% 28px 0;scroll-snap-type:x mandatory;scroll-padding-left:0;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#D0A98B transparent;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;cursor:grab;isolation:isolate}
-.category-section .category-slider:active{cursor:grabbing}
-.category-section .cat{position:relative;left:calc(var(--card-index,0)*14px);z-index:calc(10 + var(--card-index,0));isolation:isolate;flex:0 0 min(86%,900px);height:clamp(500px,58vw,740px);margin:0;overflow:hidden;background:#F0DFCE;text-align:left;border:6px solid #fff;border-radius:3px;box-shadow:0 16px 38px rgba(33,23,19,.16);scroll-snap-align:start;transition:transform .48s,box-shadow .48s,border-color .48s}
-.category-section .cat img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;transition:transform .75s}
-.category-section .cat:after{display:block;content:"";position:absolute;inset:38% 0 0;background:linear-gradient(transparent,rgba(24,18,15,.76));pointer-events:none}
-.category-section .cat b{position:absolute;z-index:2;left:34px;right:24px;bottom:32px;color:#fff;font:400 clamp(27px,3.3vw,42px) Georgia,serif;text-shadow:0 2px 16px rgba(0,0,0,.3)}
-.category-section .cat:hover img{transform:scale(1.045)}
-@media(max-width:800px){.category-section{margin:28px auto 42px;padding:0 4%}.category-name-nav{gap:21px;margin-bottom:18px}.category-section .category-slider{gap:16px;padding:9px 10% 22px 0}.category-section .cat{flex-basis:90%;height:clamp(430px,118vw,590px);left:calc(var(--card-index,0)*9px);border-width:5px}.category-section .cat b{left:23px;bottom:24px;font-size:clamp(25px,6.5vw,35px)}}
-@media(max-width:420px){.category-section .category-slider{gap:12px;padding-right:8%}.category-section .cat{flex-basis:92%;height:460px}}
-
 </style>
 </head>
 <body>
@@ -821,12 +779,14 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 
 
 <section class="category-section" aria-label="Explore categories">
- <div class="category-name-nav" id="categoryNameNav" aria-label="Swipe horizontally to browse category names"></div>
- <div class="section-head"><div class="eyebrow">Explore the collections</div><h2>Find your kind of lovely</h2></div>
- <div class="category-slider" id="catGrid" aria-label="Swipe through category image cards"></div>
- <div class="category-hint" aria-hidden="true"><span>Swipe or scroll to explore</span><span class="hint-line"></span><span>→</span></div>
+  <div class="section-head">
+    <div class="eyebrow">Explore the collections</div>
+    <h2>Find your kind of lovely</h2>
+  </div>
+  <div class="category-slider" id="catGrid" aria-label="Scroll horizontally through categories"></div>
+  <div class="category-hint" aria-hidden="true"><span>Swipe or scroll to explore</span><span class="hint-line"></span><span>→</span></div>
 </section>
-<section class="category-landing" id="categoryLanding" hidden aria-live="polite"><div class="category-hero" id="categoryHero"><div class="category-hero-copy"><h1 id="categoryHeroTitle"></h1><p id="categoryHeroDescription"></p><div class="category-hero-links" id="categoryHeroLinks"></div></div><div class="category-hero-dots" id="categoryHeroDots"></div></div></section>
+
 <section class="section" id="shop">
   <div class="section-head">
     <div class="eyebrow">Shop the collection</div>
@@ -1185,28 +1145,28 @@ function setCategory(cat, sub){
   state.sub = sub || null;
   state.size = null;
   render();
-  const el = cat==='All' ? $('shop') : $('categoryLanding'); if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  const el = $('shop'); if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
   // close mega
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('open'));
 }
 
 function renderSide(){
- const list=['All',...TAXONOMY.map(t=>t.key)];
- $('sideLinks').innerHTML=list.map(cat=>`<button class="side-link ${state.category===cat?'active':''}" onclick="setCategory('${cat}')">${cat==='All'?'Shop All':cat}</button>`).join('');
- $('categoryNameNav').innerHTML=list.map(cat=>`<button class="category-name ${state.category===cat?'active':''}" onclick="setCategory('${cat}')">${cat==='All'?'All':cat}</button>`).join('');
- $('catGrid').innerHTML=TAXONOMY.map((tax,i)=>`<button class="cat" style="--card-index:${i}" onclick="setCategory('${tax.key}')"><img src="${img(tax.image)}" alt="${tax.key}" loading="lazy"><b>${tax.key==='Mens Underwear'?"Men's Underwear":tax.key}</b></button>`).join('');
+  const list = ['All', ...TAXONOMY.map(t=>t.key)];
+  $('sideLinks').innerHTML = list.map(c=>`
+    <button class="side-link ${state.category===c?'active':''}" onclick="setCategory('${c}')">
+      ${c==='All'?'Shop All':c}
+    </button>`).join('');
 }
 
 function renderSubcats(){
- const tax=TAXONOMY.find(t=>t.key===state.category);
- const links=tax&&tax.columns.find(x=>x.title==='STYLES')?.links||[];
- $('subcats').innerHTML='';
- $('categoryLanding').hidden=!tax;
- if(!tax)return;
- $('categoryHeroTitle').textContent=tax.key==='Bras'?'Bras & Bralettes':tax.key;
- $('categoryHeroDescription').textContent='Explore the collection and find the styles you love.';
- $('categoryHeroLinks').innerHTML=[`<button class="${!state.sub?'active':''}" onclick="setCategory('${tax.key}')">All ${tax.key}</button>`,...links.map(s=>`<button class="${state.sub===s?'active':''}" onclick="setCategory('${tax.key}','${s.replace(/'/g,"\\'")}')">${s}</button>`)].join('');
- updateCategoryHero(true);
+  const tax = TAXONOMY.find(t=>t.key===state.category);
+  const stylesCol = tax ? tax.columns.find(c=>c.title==='STYLES') : null;
+  const links = stylesCol ? stylesCol.links : [];
+  if (!links.length){ $('subcats').innerHTML=''; return; }
+  $('subcats').innerHTML = [
+    `<button class="subcat ${!state.sub?'on':''}" onclick="state.sub=null;render()">All ${state.category}</button>`,
+    ...links.map(s=>`<button class="subcat ${state.sub===s?'on':''}" onclick="state.sub='${s.replace(/'/g,"\\'")}';render()">${s}</button>`)
+  ].join('');
 }
 
 function renderSizeFilter(){
@@ -1313,32 +1273,7 @@ function addBundleToCart(){
  if(bundleItems.length!==6){showToast('Choose all six pieces to unlock the bundle price');return;}
  const lines=bundleItems.map(x=>({...x,optionsText:x.options.filter(Boolean).join(' · ')}));
  cart.push({key:'bundle-'+Date.now(),id:'bundle',name:'Mix & Match — 6 Piece Set',price:1600,qty:1,img:lines[0].img,optionsText:lines.map((x,i)=>(i+1)+'. '+x.name+(x.optionsText?' — '+x.optionsText:'')).join(' | '),bundleItems:lines});
- saveCart();updateBagCount();renderCart();
-startCategoryShuffle();closeBundle();showToast('Your six-piece bundle was added to the bag');
-}
-
-
-let categoryHeroImages=[],categoryHeroIndex=0,categoryHeroTimer=null;
-function updateCategoryHero(reset){
- const tax=TAXONOMY.find(t=>t.key===state.category);if(!tax)return;
- const pool=PRODUCTS.filter(p=>p.cat===state.category).flatMap(p=>(p.gallery||[p.img]).filter(Boolean));
- categoryHeroImages=[...new Set(pool.length?pool:[tax.image])];
- if(reset)categoryHeroIndex=0;
- const el=$('categoryHero');if(!el)return;
- el.style.backgroundImage='url("'+img(categoryHeroImages[categoryHeroIndex%categoryHeroImages.length])+'")';
- $('categoryHeroDots').innerHTML=categoryHeroImages.slice(0,6).map((x,i)=>'<span class="'+(i===categoryHeroIndex?'active':'')+'"></span>').join('');
-}
-function startCategoryShuffle(){
- if(categoryHeroTimer)clearInterval(categoryHeroTimer);
- categoryHeroTimer=setInterval(()=>{
-  if(state.category!=='All'&&categoryHeroImages.length>1){categoryHeroIndex=(categoryHeroIndex+1)%categoryHeroImages.length;updateCategoryHero(false);}
-  document.querySelectorAll('.product-image-track').forEach(track=>{
-   if(track.scrollWidth<=track.clientWidth+2)return;
-   const count=track.querySelectorAll('img').length;if(count<2)return;
-   const current=Math.round(track.scrollLeft/(track.clientWidth||1));
-   track.scrollTo({left:((current+1)%count)*track.clientWidth,behavior:'smooth'});
-  });
- },3000);
+ saveCart();updateBagCount();renderCart();closeBundle();showToast('Your six-piece bundle was added to the bag');
 }
 
 function render(){

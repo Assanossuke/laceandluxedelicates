@@ -1110,7 +1110,7 @@ function deliveryFor(county, area, subtotal){
 /* =========================================================================
    4) STATE + HELPERS
    ========================================================================= */
-let state = { category:'All', sub:null, size:null, price:null, sort:'featured', colour:null, style:null };
+let state = { category:'All', sub:null, size:null, price:null, sort:'featured', colours:[], sizes:[], styles:[] };
 let selectedProduct = null, photoIndex = 0, activeGallery = [];
 let selectedVariantOptions = {};
 let bundleItems = [];
@@ -1282,9 +1282,9 @@ function setPrice(p){ state.price = p; render(); }
 function filteredProducts(){
   let arr = PRODUCTS.filter(p => state.category==='All' || p.cat===state.category);
   if (state.sub) arr = arr.filter(p => p.sub===state.sub);
-  if (state.size) arr = arr.filter(p => (p.sizes||[]).includes(state.size) || (p.variants||[]).some(v=>Object.values(v).some(x=>String(x)===state.size)));
-  if (state.colour) arr=arr.filter(p=>(p.variants||[]).some(v=>Object.entries(v).some(([k,x])=>/color|colour/i.test(k)&&String(x)===state.colour)) || /black|white|red|pink|ivory|gold|blue|green|orange/i.test(p.name)&&p.name.toLowerCase().includes(state.colour.toLowerCase()));
-  if (state.style) arr=arr.filter(p=>p.sub===state.style);
+  if (state.sizes.length) arr=arr.filter(p=>state.sizes.some(size=>(p.sizes||[]).includes(size)||(p.variants||[]).some(v=>(p.options||[]).some((o,i)=>/size/i.test(o.name||'')&&String(v['option'+(i+1)])===size))));
+  if (state.colours.length) arr=arr.filter(p=>state.colours.some(colour=>(p.variants||[]).some(v=>(p.options||[]).some((o,i)=>/color|colour/i.test(o.name||'')&&String(v['option'+(i+1)])===colour))));
+  if (state.styles.length) arr=arr.filter(p=>state.styles.includes(p.sub));
   if (state.price){
     arr = arr.filter(p =>
       (state.price.min==null || p.price>=state.price.min) &&
@@ -1424,19 +1424,22 @@ function closeCollectionPopups(){['filterPopup','sortPopup'].forEach(id=>{const 
 function toggleCollectionPopup(id){const target=$(id),wasOpen=!target.hidden;closeCollectionPopups();target.hidden=wasOpen;if(id==='filterPopup'&&!wasOpen)renderCollectionFilters();if(id==='sortPopup'&&!wasOpen)renderSortOptions();}
 function collectionFilterValues(){
  const products=PRODUCTS.filter(p=>state.category==='All'||p.cat===state.category);
- const colours=[...new Set(products.flatMap(p=>(p.variants||[]).flatMap(v=>Object.entries(v).filter(([k])=>/color|colour/i.test(k)).map(([,v])=>String(v))).filter(Boolean)))];
- const sizes=[...new Set(products.flatMap(p=>[...(p.sizes||[]),...(p.variants||[]).flatMap(v=>Object.entries(v).filter(([k])=>/size/i.test(k)).map(([,v])=>String(v)))]).filter(Boolean))];
+ const colours=[...new Set(products.flatMap(p=>(p.variants||[]).flatMap(v=>(p.options||[]).flatMap((o,i)=>/color|colour/i.test(o.name||'')?[v['option'+(i+1)]]:[]))).filter(Boolean))];
+ const sizes=[...new Set(products.flatMap(p=>[...(p.sizes||[]),...(p.variants||[]).flatMap(v=>(p.options||[]).flatMap((o,i)=>/size/i.test(o.name||'')?[v['option'+(i+1)]]:[]))]).filter(Boolean))];
  const tax=TAXONOMY.find(t=>t.key===state.category);
  const styles=tax?.columns.find(x=>x.title==='STYLES')?.links||[...new Set(products.map(p=>p.sub).filter(Boolean))];
  return {colours,sizes,styles};
 }
+
 function renderCollectionFilters(){
  const vals=collectionFilterValues();
- const groups=[{key:'colour',label:'Colour',items:vals.colours},{key:'size',label:'Size',items:vals.sizes},{key:'style',label:'Style',items:vals.styles}];
- $('filterPopupBody').innerHTML=groups.map(g=>'<div class="filter-group"><button type="button" onclick="toggleFilterGroup(this)">'+g.label+' <span>⌄</span></button><div class="filter-options" hidden>'+g.items.map(v=>'<label class="filter-option"><input type="checkbox" '+(state[g.key]===v?'checked':'')+' onchange="state.'+g.key+'=this.checked?\''+String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\':null"><span>'+escapeProductText(v)+'</span></label>').join('')+'</div></div>').join('');
+ const groups=[{key:'colours',label:'Colour',items:vals.colours},{key:'sizes',label:'Size',items:vals.sizes},{key:'styles',label:'Style',items:vals.styles}];
+ $('filterPopupBody').innerHTML=groups.map(g=>'<div class="filter-group"><button type="button" onclick="toggleFilterGroup(this)">'+g.label+' <span>⌄</span></button><div class="filter-options" hidden>'+g.items.map(v=>'<label class="filter-option"><input type="checkbox" '+(state[g.key].includes(v)?'checked':'')+' onchange="toggleCollectionFilter(\''+g.key+'\',\''+String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\',this.checked)"><span>'+escapeProductText(v)+'</span></label>').join('')+'</div></div>').join('');
 }
+function toggleCollectionFilter(key,value,checked){state[key]=checked?[...state[key],value]:state[key].filter(x=>x!==value);}
+
 function toggleFilterGroup(button){const panel=button.nextElementSibling;panel.hidden=!panel.hidden;button.querySelector('span').textContent=panel.hidden?'⌄':'⌃';}
-function clearCollectionFilters(){state.colour=null;state.size=null;state.style=null;state.price=null;render();renderCollectionFilters();}
+function clearCollectionFilters(){state.colours=[];state.sizes=[];state.styles=[];state.price=null;render();renderCollectionFilters();}
 function renderSortOptions(){
  const options=[['featured','Featured'],['best','Best Selling'],['low','Price, Low To High'],['high','Price, High To Low'],['newest','Newest']];
  $('sortPopupOptions').innerHTML=options.map(([value,label])=>'<button type="button" class="sort-choice '+(state.sort===value?'active':'')+'" onclick="state.sort=\''+value+'\';render();closeCollectionPopups()">'+label+'</button>').join('');

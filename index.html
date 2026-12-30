@@ -737,6 +737,30 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
 #shop .shop{display:block}
 @media(max-width:800px){#shop>.category-name-strip{gap:20px;margin-bottom:20px;padding:9px 2px 13px}#shop>.category-name-strip .side-link{font-size:12px}}
 
+
+/* Category collection landing hero, inspired by Bluebella's collection layout */
+.category-collection-hero{position:relative;display:flex;align-items:flex-end;min-height:clamp(250px,38vw,410px);margin:0 0 22px;overflow:hidden;background:#6d5552 center 35%/cover no-repeat;transition:background-image .35s ease}
+.category-collection-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,12,12,.48),rgba(16,12,12,.05) 88%),linear-gradient(0deg,rgba(12,9,9,.58),transparent 72%)}
+.category-collection-copy{position:relative;z-index:1;width:100%;padding:28px clamp(18px,4vw,42px) 28px;color:#fff}
+.category-collection-copy h1{font:400 clamp(30px,4.2vw,48px) Georgia,serif;margin:0 0 8px;color:#fff}
+.category-collection-copy p{max-width:680px;margin:0 0 18px;color:#fff;font-size:14px;line-height:1.5}
+.category-collection-links{display:flex;flex-wrap:wrap;gap:8px 18px}
+.category-collection-links button{padding:0 0 4px;border:0;border-bottom:1px solid rgba(255,255,255,.85);background:transparent;color:#fff;font-size:12px;white-space:nowrap}
+.category-collection-links button.active{border-bottom-width:2px;font-weight:700}
+.category-collection-dots{position:absolute;z-index:2;right:18px;bottom:15px;display:flex;gap:8px}
+.category-collection-dots span{width:8px;height:8px;border:1px solid #fff;border-radius:50%;opacity:.7}
+.category-collection-dots span.active{background:#fff;opacity:1}
+#shop.collection-active>.section-head{display:none}
+#shop.collection-active .listing-top{margin-top:22px}
+@media(max-width:800px){
+ .category-collection-hero{min-height:clamp(250px,66vw,360px);margin:0 -4px 18px}
+ .category-collection-copy{padding:22px 17px 27px}
+ .category-collection-copy h1{font-size:32px}
+ .category-collection-copy p{font-size:12px;margin-bottom:14px}
+ .category-collection-links{gap:7px 13px}
+ .category-collection-links button{font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -813,6 +837,15 @@ body[data-theme="dark"] .co-form input,body[data-theme="dark"] .co-form textarea
   </div>
   <div class="shop">
     <div>
+      <div class="category-collection-hero" id="categoryCollectionHero" hidden>
+        <div class="category-collection-shade"></div>
+        <div class="category-collection-copy">
+          <h1 id="collectionHeroTitle"></h1>
+          <p id="collectionHeroDescription"></p>
+          <div class="category-collection-links" id="collectionHeroLinks"></div>
+        </div>
+        <div class="category-collection-dots" id="collectionHeroDots"></div>
+      </div>
       <div class="listing-top">
         <div><h2 id="listingTitle2">All Delicates</h2><small id="count">—</small></div>
         <select id="sortBy" aria-label="Sort products" onchange="state.sort=this.value;render()">
@@ -1169,14 +1202,17 @@ function renderSide(){
 }
 
 function renderSubcats(){
-  const tax = TAXONOMY.find(t=>t.key===state.category);
-  const stylesCol = tax ? tax.columns.find(c=>c.title==='STYLES') : null;
-  const links = stylesCol ? stylesCol.links : [];
-  if (!links.length){ $('subcats').innerHTML=''; return; }
-  $('subcats').innerHTML = [
-    `<button class="subcat ${!state.sub?'on':''}" onclick="state.sub=null;render()">All ${state.category}</button>`,
-    ...links.map(s=>`<button class="subcat ${state.sub===s?'on':''}" onclick="state.sub='${s.replace(/'/g,"\\'")}';render()">${s}</button>`)
-  ].join('');
+ const tax=TAXONOMY.find(t=>t.key===state.category);
+ const hero=$('categoryCollectionHero');
+ $('shop').classList.toggle('collection-active',!!tax);
+ hero.hidden=!tax;
+ if(!tax){$('subcats').innerHTML='';stopCollectionHero();return;}
+ const links=tax.columns.find(x=>x.title==='STYLES')?.links||[];
+ $('collectionHeroTitle').textContent=tax.key==='Bras'?'Bras & Bralettes':tax.key;
+ $('collectionHeroDescription').textContent=categoryDescription(tax.key);
+ $('collectionHeroLinks').innerHTML=[`<button class="${!state.sub?'active':''}" onclick="setCategory('${tax.key}')">All ${tax.key}</button>`,...links.map(s=>`<button class="${state.sub===s?'active':''}" onclick="setCategory('${tax.key}','${s.replace(/'/g,"\\'")}')">${s}</button>`)].join('');
+ startCollectionHero(tax);
+ $('subcats').innerHTML='';
 }
 
 function renderSizeFilter(){
@@ -1284,6 +1320,42 @@ function addBundleToCart(){
  const lines=bundleItems.map(x=>({...x,optionsText:x.options.filter(Boolean).join(' · ')}));
  cart.push({key:'bundle-'+Date.now(),id:'bundle',name:'Mix & Match — 6 Piece Set',price:1600,qty:1,img:lines[0].img,optionsText:lines.map((x,i)=>(i+1)+'. '+x.name+(x.optionsText?' — '+x.optionsText:'')).join(' | '),bundleItems:lines});
  saveCart();updateBagCount();renderCart();closeBundle();showToast('Your six-piece bundle was added to the bag');
+}
+
+
+let collectionHeroTimer=null,collectionHeroImages=[],collectionHeroIndex=0,collectionHeroCategory='';
+function categoryDescription(cat){
+ const descriptions={
+  'Bras':'Discover bras and bralettes designed for comfort, confidence and every kind of lovely.',
+  'Panties':'Explore everyday essentials and beautiful finishing touches in a range of styles.',
+  'Sleepwear':'Find soft, relaxed and beautiful pieces made for winding down in style.',
+  'Swimwear':'Discover swimwear styles made for sunny days, getaways and everything between.',
+  'Lingerie':'Explore delicate lingerie, statement pieces and styles made to feel special.',
+  'Mens Underwear':"Explore comfortable men's underwear and everyday essentials.",
+  'BDSM Kit':'Discover statement accessories and intimate pieces from the collection.'
+ };
+ return descriptions[cat]||'Explore the collection and find the styles you love.';
+}
+function stopCollectionHero(){if(collectionHeroTimer){clearInterval(collectionHeroTimer);collectionHeroTimer=null;}collectionHeroImages=[];collectionHeroCategory='';}
+function startCollectionHero(tax){
+ const pool=PRODUCTS.filter(p=>p.cat===tax.key).flatMap(p=>(p.gallery||[p.img]).filter(Boolean));
+ const fallback=tax.image?IMG_BASE+tax.image:'';
+ const images=[...new Set(pool.length?pool:[fallback].filter(Boolean))];
+ if(collectionHeroCategory===tax.key&&collectionHeroImages.join('|')===images.join('|'))return;
+ if(collectionHeroTimer){clearInterval(collectionHeroTimer);collectionHeroTimer=null;}
+ collectionHeroCategory=tax.key;collectionHeroImages=images;collectionHeroIndex=0;
+ paintCollectionHero();
+ if(collectionHeroImages.length>1)collectionHeroTimer=setInterval(()=>{
+  if(state.category!==collectionHeroCategory)return;
+  collectionHeroIndex=(collectionHeroIndex+1)%collectionHeroImages.length;
+  paintCollectionHero();
+ },3000);
+}
+function paintCollectionHero(){
+ const hero=$('categoryCollectionHero');if(!hero||!collectionHeroImages.length)return;
+ const url=collectionHeroImages[collectionHeroIndex];
+ hero.style.backgroundImage='url("'+String(url).replace(/["\\]/g,'')+'")';
+ $('collectionHeroDots').innerHTML=collectionHeroImages.slice(0,8).map((x,i)=>'<span class="'+(i===collectionHeroIndex?'active':'')+'"></span>').join('');
 }
 
 function render(){

@@ -2180,3 +2180,75 @@ document.addEventListener('keydown', e=>{
 <div class="set-picker-modal" id="setPickerModal" onclick="if(event.target===this)closeSetPicker()"><div class="set-picker-card" id="setPickerContent"></div></div>
 </body>
 </html>
+
+/* Desktop and larger-tablet product grid refinement.
+   Mobile rules remain unchanged. Match the NONIS reference's compact portrait cards. */
+@media (min-width:801px) {
+  .section#shop {
+    width:92%;
+    max-width:1480px;
+    margin:44px auto 64px;
+    padding:0;
+  }
+  .section#shop > .shop {
+    grid-template-columns:210px minmax(0,1fr);
+    gap:30px;
+  }
+  .section#shop .products {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    column-gap:22px;
+    row-gap:34px;
+    align-items:start;
+  }
+  .section#shop .product {
+    min-width:0;
+    width:100%;
+  }
+  .section#shop .product-image {
+    width:100%;
+    height:auto;
+    aspect-ratio:4 / 5;
+    background:transparent;
+    overflow:hidden;
+  }
+  .section#shop .product-image-track {
+    width:100%;
+    height:100%;
+    align-items:stretch;
+  }
+  .section#shop .product-image-track img {
+    width:100%;
+    height:100%;
+    min-width:100%;
+    object-fit:cover;
+    object-position:center center;
+    background:transparent;
+  }
+  .section#shop .product-info {
+    padding:12px 2px 14px;
+  }
+  .section#shop .product-info h3 {
+    font-size:18px;
+    line-height:1.3;
+    height:2.6em;
+    min-height:2.6em;
+    margin:7px 0 9px;
+  }
+  .section#shop .product-info>.price {
+    font-size:13px;
+  }
+  .section#shop .actions {
+    gap:8px;
+    margin-top:14px;
+  }
+  .section#shop .actions button {
+    min-height:38px;
+    padding:10px 8px;
+  }
+}
+@media (min-width:801px) and (max-width:1100px) {
+  .section#shop {width:94%}
+  .section#shop > .shop {grid-template-columns:180px minmax(0,1fr);gap:22px}
+  .section#shop .products {grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
+}
+

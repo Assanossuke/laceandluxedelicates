@@ -1971,18 +1971,29 @@ function colourValue(name){
 function isColourOption(option){return /colou?r|shade/i.test(option&&option.name||'');}
 function renderVariantOptions(){const p=selectedProduct,groups=meaningfulProductOptions(p);$('variantOptions').innerHTML=groups.map(({option,index})=>{const current=selectedVariantOptions[index]||'',values=option.values.filter(value=>variantCanBeSelected(index,value));if(isColourOption(option))return '<div class="variant-group"><div class="label"><span>Colour</span><b>'+escapeProductText(current||'Choose a colour')+'</b></div><div class="colours">'+values.map(value=>'<button type="button" class="colour '+(current===value?'on':'')+'" style="background:'+colourValue(value)+'" title="'+escapeProductText(value)+'" onclick="pickVariantOption('+index+',&quot;'+encodeURIComponent(value)+'&quot;)"></button>').join('')+'</div></div>';return '<div class="variant-group"><div class="label"><span>'+escapeProductText(option.name||'Option')+'</span><b>'+escapeProductText(current||'Choose '+String(option.name||'option').toLowerCase())+'</b></div><div class="variant-values">'+values.map(value=>'<button type="button" class="size '+(current===value?'on':'')+'" onclick="pickVariantOption('+index+',&quot;'+encodeURIComponent(value)+'&quot;)">'+escapeProductText(value)+'</button>').join('')+'</div></div>';}).join('');const v=selectedVariant(p);$('detailPrice').textContent=money(v?Number(v.price)||0:p.price);$('buyNowButton').disabled=!v;$('addDetailButton').disabled=!v;}
 function galleryForVariant(p,variant){
- const records=p.imageRecords||[],all=(p.gallery||[p.img]).filter(Boolean);
- if(!variant||!records.length)return [...new Set(all)];
- const lead=records.find(im=>variant.image_id&&String(im.id)===String(variant.image_id));
- if(lead&&lead.src)return [lead.src,...records.filter(im=>im.src!==lead.src).map(im=>im.src)];
- const linked=records.filter(im=>(im.variant_ids||[]).map(String).includes(String(variant.id))).map(im=>im.src).filter(Boolean);
- if(linked.length)return [...new Set([...linked,...all.filter(src=>!linked.includes(src))])];
- const ci=(p.options||[]).findIndex(isColourOption),colour=ci>=0?String(variant['option'+(ci+1)]||'').toLowerCase():'';
- if(colour){const named=records.filter(im=>String(im.alt||'').toLowerCase().includes(colour)).map(im=>im.src).filter(Boolean);if(named.length)return [...new Set([...named,...all.filter(src=>!named.includes(src))])];}
- return [...new Set(all)];
+ const records=p.imageRecords||[],all=[...new Set((p.gallery||[p.img]).filter(Boolean))];
+ if(!variant||!records.length)return all;
+ const addUnique=items=>[...new Set(items.filter(Boolean))];
+ const featured=variant.featured_image&&variant.featured_image.src;
+ const lead=records.find(im=>(variant.image_id&&String(im.id)===String(variant.image_id))||(featured&&im.src===featured));
+ if(lead&&lead.src)return addUnique([lead.src,...records.filter(im=>im.src!==lead.src).map(im=>im.src),...all]);
+ const linked=records.filter(im=>(im.variant_ids||[]).map(String).includes(String(variant.id))).map(im=>im.src);
+ if(linked.length)return addUnique([...linked,...all]);
+ const ci=(p.options||[]).findIndex(isColourOption),colour=ci>=0?String(variant['option'+(ci+1)]||'').trim().toLowerCase():'';
+ if(colour){
+  const token=colour.replace(/[^a-z0-9]+/g,' ').trim();
+  const named=records.filter(im=>{
+   const text=(String(im.alt||'')+' '+String(im.src||'').split('/').pop().split('?')[0]).toLowerCase().replace(/[^a-z0-9]+/g,' ');
+   return token&&(' '+text+' ').includes(' '+token+' ');
+  }).map(im=>im.src);
+  if(named.length)return addUnique([...named,...all]);
+ }
+ return all;
 }
 function galleryForOption(p,index,value,values=[]){
- const group=meaningfulProductOptions(p),candidate=(p.variants||[]).find(v=>v.available!==false&&(v['option'+(index+1)]||'')===value&&group.every(o=>o.index===index||!values[o.index]||(v['option'+(o.index+1)]||'')===values[o.index]))||(p.variants||[]).find(v=>v.available!==false&&(v['option'+(index+1)]||'')===value);
+ const group=meaningfulProductOptions(p);
+ const candidates=(p.variants||[]).filter(v=>v.available!==false&&(v['option'+(index+1)]||'')===value);
+ const candidate=candidates.find(v=>group.every(o=>o.index===index||!values[o.index]||(v['option'+(o.index+1)]||'')===values[o.index]))||candidates[0];
  return candidate?galleryForVariant(p,candidate):[...(p.gallery||[p.img]).filter(Boolean)];
 }
 
@@ -2288,3 +2299,62 @@ document.addEventListener('keydown', e=>{
 <div class="set-picker-modal" id="setPickerModal" onclick="if(event.target===this)closeSetPicker()"><div class="set-picker-card" id="setPickerContent"></div></div>
 </body>
 </html>
+
+
+/* Product page: keep text palette aligned with the homepage and readable on white. */
+#productModal .detail-copy,
+#productModal .detail-copy p,
+#productModal .detail-copy .label,
+#productModal .detail-copy .variant-group,
+#productModal .detail-copy .product-select-hint,
+#productModal .detail-copy .acc-body,
+#productModal .detail-copy .complete-look-intro,
+#productModal .detail-copy .detail-quantity,
+#productModal .detail-copy .complete-set-item {
+  color:#28201d!important;
+}
+#productModal .detail-copy h1,
+#productModal .detail-copy h2,
+#productModal .detail-copy h3,
+#productModal .detail-copy .product-back,
+#productModal .detail-copy .product-page-bag,
+#productModal .detail-copy .variant-group .label,
+#productModal .detail-copy .variant-group .label b,
+#productModal .detail-copy .acc,
+#productModal .detail-copy .complete-look-card,
+#productModal .detail-copy .complete-look-card span,
+#productModal .detail-copy .complete-look-card b {
+  color:#181818!important;
+}
+#productModal .detail-copy .eyebrow,
+#productModal .detail-copy .price,
+#productModal .detail-copy .product-detail-price {
+  color:#493027!important;
+}
+#productModal .detail-copy .acc-body,
+#productModal .detail-copy .complete-look-intro,
+#productModal .detail-copy .product-select-hint {
+  color:#765b50!important;
+}
+#productModal .detail-copy .acc,
+#productModal .detail-copy .product-info-accordions,
+#productModal .detail-copy .complete-set-item {
+  border-color:#e8ddd5!important;
+}
+#productModal .detail-copy .colour.on {
+  outline:2px solid #493027!important;
+  outline-offset:3px!important;
+}
+#setPickerModal .set-picker-card {
+  background:#fff!important;
+  color:#181818!important;
+}
+#setPickerModal .set-picker-head h3,
+#setPickerModal .set-picker-head button,
+#setPickerModal .set-picker-field label {
+  color:#181818!important;
+}
+#setPickerModal .set-picker-field .colour.on {
+  outline:2px solid #493027!important;
+  outline-offset:3px!important;
+}

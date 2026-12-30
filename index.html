@@ -1089,13 +1089,14 @@ function normalizeShopifyProduct(p){
   const variants=(p.variants||[]),options=(p.options||[]).filter(o=>o&&o.name);
   const available=variants.filter(v=>v.available!==false);
   const priced=(available.length?available:variants).map(v=>Number(v.price)).filter(n=>Number.isFinite(n)&&n>=0);
-  const images=(p.images||[]).map(x=>shopifyImage(x.src)).filter(Boolean);
+  const imageRecords=(p.images||[]).map(x=>({...x,src:shopifyImage(x.src)})).filter(x=>x.src);
+  const images=imageRecords.map(x=>x.src);
   const mainImage=shopifyImage(p.image&&p.image.src)||images[0]||'';
-  const colorIndex=options.findIndex(o=>/colou?r/i.test(o.name||''));
+  const colorIndex=options.findIndex(o=>/colou?r|shade/i.test(o.name||''));
   const colors=colorIndex<0?[]:[...new Set(variants.map(v=>v['option'+(colorIndex+1)]).filter(Boolean))];
   return {id:String(p.id),shopifyId:p.id,handle:p.handle,name:p.title,cat,sub,description:p.body_html||'',vendor:p.vendor||'',options,
-    price:priced.length?Math.min(...priced):0,img:mainImage,gallery:images.length?images:[mainImage],
-    colors:colors.map(c=>[c,'#888',mainImage]),variants,fit:'Choose from the available options below. Price and availability are supplied by Shopify.'};
+    price:priced.length?Math.min(...priced):0,img:mainImage,gallery:images.length?images:[mainImage],imageRecords,
+    colors:colors.map(c=>[c,colourValue(c),mainImage]),variants,fit:'Choose from the available options below. Price and availability are supplied by Shopify.'};
 }
 async function loadShopifyProducts(){
   const status=$('listingCount');
@@ -1527,15 +1528,9 @@ function selectedVariant(p){return (p.variants||[]).find(v=>(p.options||[]).ever
 function variantCanBeSelected(index,value){const p=selectedProduct;return (p.variants||[]).some(v=>v.available!==false&&(p.options||[]).every((o,i)=>i===index?(v['option'+(i+1)]||'')===value:(selectedVariantOptions[i]||'')===(v['option'+(i+1)]||'')));}
 function colourValue(name){
  const key=String(name||'').trim().toLowerCase();
- const known={'black':'#171717','white':'#ffffff','ivory':'#f2eadb','cream':'#eee1c9','beige':'#c9ad8b','nude':'#c99b7b','brown':'#70452f','chocolate':'#4b2b20','red':'#c62828','burgundy':'#6d1832','wine':'#722f37','pink':'#e7a7b5','blush':'#d9a0a0','rose':'#c98a8a','purple':'#744a91','lavender':'#b7a0d3','blue':'#4779ad','navy':'#1e3154','green':'#527b55','olive':'#77733c','yellow':'#e4c64e','orange':'#d97835','grey':'#888888','gray':'#888888'};
+ const known={'black':'#111111','white':'#ffffff','ivory':'#f4ead8','cream':'#eee1c9','beige':'#c9ad8b','nude':'#c99b7b','brown':'#70452f','chocolate':'#4b2b20','red':'#d71935','burgundy':'#6d1832','wine':'#722f37','pink':'#e78eae','blush':'#d9a0a0','rose':'#c98a8a','purple':'#744a91','lavender':'#b7a0d3','blue':'#4779ad','navy':'#1e3154','green':'#26734d','olive':'#77733c','yellow':'#e4c64e','orange':'#d97835','grey':'#888888','gray':'#888888'};
  if(known[key])return known[key];
- if(key.includes('black'))return '#171717';
- if(key.includes('white')||key.includes('ivory'))return '#f2eadb';
- if(key.includes('pink')||key.includes('blush'))return '#d9a0a0';
- if(key.includes('blue'))return '#4779ad';
- if(key.includes('red')||key.includes('wine'))return '#8d263b';
- if(key.includes('green'))return '#527b55';
- if(key.includes('brown')||key.includes('chocolate'))return '#70452f';
+ for(const token of Object.keys(known).sort((a,b)=>b.length-a.length))if(key.includes(token))return known[token];
  return '#b9aaa0';
 }
 function isColourOption(option){return /colou?r|shade/i.test(option&&option.name||'');}
@@ -1554,22 +1549,43 @@ function renderVariantOptions(){
  }).join('');
  const v=selectedVariant(p);$('detailPrice').textContent=money(v?Number(v.price)||0:p.price);$('detailAvailability').textContent='';$('detailAvailability').style.display='none';$('buyNowButton').disabled=!v||v.available===false;
 }
+function galleryForVariant(p,variant){
+ const records=p.imageRecords||[];
+ if(!variant||!records.length)return (p.gallery||[p.img]).filter(Boolean);
+ const related=records.filter(image=>{
+  const ids=Array.isArray(image.variant_ids)?image.variant_ids.map(String):[];
+  return ids.includes(String(variant.id)) || (variant.image_id&&String(image.id)===String(variant.image_id));
+ }).map(image=>image.src).filter(Boolean);
+ return related.length?related:[...(p.gallery||[p.img])].filter(Boolean);
+}
+function renderGallery(){
+ const thumbs=$('productThumbs');if(!thumbs)return;
+ thumbs.innerHTML=activeGallery.map((f,i)=>'<button type="button" class="thumb '+(i===photoIndex?'on':'')+'" onclick="photoIndex='+i+';refreshPhoto()" aria-label="View product image '+(i+1)+'"><img src="'+img(f)+'" alt=""></button>').join('');
+ refreshPhoto();
+}
 function pickVariantOption(index,encoded){
  const value=decodeURIComponent(encoded),p=selectedProduct;
  selectedVariantOptions[index]=value;
  const match=(p.variants||[]).find(v=>v.available!==false&&(v['option'+(index+1)]||'')===value&&(p.options||[]).every((o,i)=>i===index||!selectedVariantOptions[i]||(v['option'+(i+1)]||'')===selectedVariantOptions[i]))
   ||(p.variants||[]).find(v=>v.available!==false&&(v['option'+(index+1)]||'')===value);
- if(match)(p.options||[]).forEach((o,i)=>selectedVariantOptions[i]=match['option'+(i+1)]||'');
+ if(match){
+  (p.options||[]).forEach((o,i)=>selectedVariantOptions[i]=match['option'+(i+1)]||'');
+  const nextGallery=galleryForVariant(p,match);
+  if(nextGallery.length){activeGallery=nextGallery;photoIndex=0;renderGallery();}
+ }
  renderVariantOptions();
 }
 function renderDetail(){
  const p=selectedProduct,description=plainProductDescription(p.description);
- $('detailContent').innerHTML='<div class="detail"><div class="gallery"><div class="main-photo"><img id="mainPhoto" src="'+img(activeGallery[photoIndex])+'" alt="'+escapeProductText(p.name)+'"><button class="arrow prev" onclick="movePhoto(-1)" aria-label="Previous photo">‹</button><button class="arrow next" onclick="movePhoto(1)" aria-label="Next photo">›</button></div><div class="thumbs">'+activeGallery.map((f,i)=>'<button class="thumb '+(i===photoIndex?'on':'')+'" onclick="photoIndex='+i+';refreshPhoto()" aria-label="View image '+(i+1)+'"><img src="'+img(f)+'" alt=""></button>').join('')+'</div></div>'+
+ const initialVariant=selectedVariant(p);
+ activeGallery=galleryForVariant(p,initialVariant);
+ photoIndex=0;
+ $('detailContent').innerHTML='<div class="detail"><div class="gallery"><div class="main-photo"><img id="mainPhoto" src="'+img(activeGallery[photoIndex])+'" alt="'+escapeProductText(p.name)+'"><button class="arrow prev" onclick="movePhoto(-1)" aria-label="Previous photo">‹</button><button class="arrow next" onclick="movePhoto(1)" aria-label="Next photo">›</button></div><div class="thumbs" id="productThumbs"></div></div>'+
  '<div class="detail-copy"><div class="eyebrow">'+escapeProductText(p.cat)+(p.sub?' · '+escapeProductText(p.sub):'')+'</div><h2>'+escapeProductText(p.name)+'</h2><div class="price" id="detailPrice">'+money(p.price)+'</div>'+
   '<div class="detail-accordions size-guide-accordion"><div class="acc" onclick="toggleAcc(this)">Size Guide <span>＋</span></div><div class="acc-body">Choose the size that usually fits you best. If you are between sizes, consider your preferred fit. Contact us if you need help choosing.</div></div>'+
  '<div id="variantOptions"></div><div class="variant-status" id="detailAvailability" aria-live="polite"></div><div class="err" id="variantError" aria-live="polite"></div><button class="btn wide" id="buyNowButton" style="margin-top:16px" onclick="buyNow()">Buy now</button><button class="btn ghost wide" style="margin-top:8px" onclick="addFromDetail()">Add to cart</button>'+
  '<div class="detail-accordions product-info-accordions"><div class="acc" onclick="toggleAcc(this)">Product information <span>＋</span></div><div class="acc-body">'+escapeProductText(description||'No additional product description has been supplied.')+'</div><div class="acc" onclick="toggleAcc(this)">Delivery &amp; packaging <span>＋</span></div><div class="acc-body">Delivery options and packaging details are confirmed during checkout.</div></div></div></div>';
- renderVariantOptions();
+ renderVariantOptions();renderGallery();
 }
 
 function refreshPhoto(){$('mainPhoto').src=img(activeGallery[photoIndex]);document.querySelectorAll('.thumbs .thumb').forEach((el,i)=>el.classList.toggle('on',i===photoIndex));}

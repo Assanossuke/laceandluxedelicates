@@ -175,8 +175,9 @@ img{display:block}
 .main-photo img{width:100%;height:100%;object-fit:contain}
 .arrow{position:absolute;top:50%;transform:translateY(-50%);border:1px solid var(--line2);background:rgba(10,9,8,.78);color:var(--gold2);padding:9px 12px;font-size:9px;letter-spacing:1px;text-transform:uppercase}
 .arrow.prev{left:10px}.arrow.next{right:10px}
+.main-photo{touch-action:pan-y;cursor:grab}.main-photo:active{cursor:grabbing}
 .thumbs{display:flex;gap:8px;margin-top:12px;overflow:auto}
-.thumbs img{width:64px;height:76px;object-fit:cover;border:1px solid var(--line);cursor:pointer;opacity:.55;transition:.2s}
+.thumbs .thumb{width:64px;height:76px;flex:0 0 64px;padding:0;overflow:hidden;border:1px solid var(--line);background:transparent;cursor:pointer;opacity:.55;transition:.2s}.thumbs .thumb img{width:100%;height:100%;object-fit:cover}
 .thumbs img.on{opacity:1;border-color:var(--gold)}
 .detail-copy{padding:44px 40px}
 .detail-copy h2{font:400 34px 'Cormorant Garamond',serif;margin:10px 0}
@@ -1535,28 +1536,37 @@ function colourValue(name){
 }
 function isColourOption(option){return /colou?r|shade/i.test(option&&option.name||'');}
 function renderVariantOptions(){
- const p=selectedProduct,groups=(p.options||[]).filter(o=>Array.isArray(o.values)&&o.values.length>1);
+ const p=selectedProduct,groups=(p.options||[]).filter(o=>Array.isArray(o.values)&&o.values.length);
  $('variantOptions').innerHTML=groups.map(o=>{
   const index=p.options.indexOf(o),current=selectedVariantOptions[index]||'';
+  const values=o.values.filter(value=>variantCanBeSelected(index,value));
   if(isColourOption(o)){
-   const availableValues=o.values.filter(value=>(p.variants||[]).some(v=>v.available!==false&&(v['option'+(index+1)]||'')===value));
-   return '<div class="variant-group"><div class="label"><span>Colour</span><b>'+escapeProductText(current||'Choose a colour')+'</b></div><div class="colours">'+o.values.map(value=>{
-    const available=availableValues.includes(value);
-    return '<button type="button" class="colour '+(current===value?'on':'')+'" style="background:'+colourValue(value)+'" title="'+escapeProductText(value)+''+'" aria-label="Select '+escapeProductText(value)+'" aria-pressed="'+(current===value)+'" '+(available?'':'disabled')+' onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')"></button>';
-   }).join('')+'</div></div>';
+   if(!values.length)return '';
+   return '<div class="variant-group"><div class="label"><span>Colour</span><b>'+escapeProductText(current||'Choose a colour')+'</b></div><div class="colours">'+values.map(value=>'<button type="button" class="colour '+(current===value?'on':'')+'" style="background:'+colourValue(value)+'" title="'+escapeProductText(value)+'" aria-label="Select '+escapeProductText(value)+'" aria-pressed="'+(current===value)+'" onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')"></button>').join('')+'</div></div>';
   }
-  return '<div class="variant-group"><div class="label"><span>'+escapeProductText(o.name)+'</span><b>'+escapeProductText(current||'Choose an option')+'</b></div><div class="variant-values">'+o.values.map(value=>'<button class="size '+(current===value?'on':'')+'" '+(variantCanBeSelected(index,value)?'':'disabled')+' onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')">'+escapeProductText(value)+'</button>').join('')+'</div></div>';
+  if(!values.length)return '';
+  const label=/size/i.test(o.name||'')?'Size':o.name;
+  return '<div class="variant-group"><div class="label"><span>'+escapeProductText(label)+'</span><b>'+escapeProductText(current||'Choose an option')+'</b></div><div class="variant-values">'+values.map(value=>'<button type="button" class="size '+(current===value?'on':'')+'" onclick="pickVariantOption('+index+',\''+encodeURIComponent(value)+'\')">'+escapeProductText(value)+'</button>').join('')+'</div></div>';
  }).join('');
  const v=selectedVariant(p);$('detailPrice').textContent=money(v?Number(v.price)||0:p.price);$('detailAvailability').textContent='';$('detailAvailability').style.display='none';$('buyNowButton').disabled=!v||v.available===false;
 }
 function galleryForVariant(p,variant){
  const records=p.imageRecords||[];
- if(!variant||!records.length)return (p.gallery||[p.img]).filter(Boolean);
+ if(!records.length)return (p.gallery||[p.img]).filter(Boolean);
+ const colourIndex=(p.options||[]).findIndex(isColourOption);
+ const colour=colourIndex>=0&&variant?variant['option'+(colourIndex+1)]:null;
  const related=records.filter(image=>{
   const ids=Array.isArray(image.variant_ids)?image.variant_ids.map(String):[];
-  return ids.includes(String(variant.id)) || (variant.image_id&&String(image.id)===String(variant.image_id));
+  if(ids.length&&variant)return ids.includes(String(variant.id)) || (variant.image_id&&String(image.id)===String(variant.image_id));
+  return false;
  }).map(image=>image.src).filter(Boolean);
- return related.length?related:[...(p.gallery||[p.img])].filter(Boolean);
+ if(related.length)return [...new Set(related)];
+ if(colour&&variant){
+  const colourVariantIds=(p.variants||[]).filter(v=>v.available!==false&&v['option'+(colourIndex+1)]===colour).map(v=>String(v.id));
+  const colourImages=records.filter(image=>(image.variant_ids||[]).some(id=>colourVariantIds.includes(String(id)))).map(image=>image.src).filter(Boolean);
+  if(colourImages.length)return [...new Set(colourImages)];
+ }
+ return (p.gallery||[p.img]).filter(Boolean);
 }
 function renderGallery(){
  const thumbs=$('productThumbs');if(!thumbs)return;
@@ -1580,7 +1590,7 @@ function renderDetail(){
  const initialVariant=selectedVariant(p);
  activeGallery=galleryForVariant(p,initialVariant);
  photoIndex=0;
- $('detailContent').innerHTML='<div class="detail"><div class="gallery"><div class="main-photo"><img id="mainPhoto" src="'+img(activeGallery[photoIndex])+'" alt="'+escapeProductText(p.name)+'"><button class="arrow prev" onclick="movePhoto(-1)" aria-label="Previous photo">‹</button><button class="arrow next" onclick="movePhoto(1)" aria-label="Next photo">›</button></div><div class="thumbs" id="productThumbs"></div></div>'+
+ $('detailContent').innerHTML='<div class="detail"><div class="gallery"><div class="main-photo" id="mainPhotoSwipe" ontouchstart="startPhotoSwipe(event)" ontouchend="endPhotoSwipe(event)"><img id="mainPhoto" src="'+img(activeGallery[photoIndex])+'" alt="'+escapeProductText(p.name)+'"></div><div class="thumbs" id="productThumbs"></div></div>'+
  '<div class="detail-copy"><div class="eyebrow">'+escapeProductText(p.cat)+(p.sub?' · '+escapeProductText(p.sub):'')+'</div><h2>'+escapeProductText(p.name)+'</h2><div class="price" id="detailPrice">'+money(p.price)+'</div>'+
   '<div class="detail-accordions size-guide-accordion"><div class="acc" onclick="toggleAcc(this)">Size Guide <span>＋</span></div><div class="acc-body">Choose the size that usually fits you best. If you are between sizes, consider your preferred fit. Contact us if you need help choosing.</div></div>'+
  '<div id="variantOptions"></div><div class="variant-status" id="detailAvailability" aria-live="polite"></div><div class="err" id="variantError" aria-live="polite"></div><button class="btn wide" id="buyNowButton" style="margin-top:16px" onclick="buyNow()">Buy now</button><button class="btn ghost wide" style="margin-top:8px" onclick="addFromDetail()">Add to cart</button>'+
@@ -1588,6 +1598,12 @@ function renderDetail(){
  renderVariantOptions();renderGallery();
 }
 
+let photoTouchStartX=0,photoTouchStartY=0;
+function startPhotoSwipe(event){photoTouchStartX=event.changedTouches[0].clientX;photoTouchStartY=event.changedTouches[0].clientY;}
+function endPhotoSwipe(event){
+ const dx=event.changedTouches[0].clientX-photoTouchStartX,dy=event.changedTouches[0].clientY-photoTouchStartY;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2)movePhoto(dx<0?1:-1);
+}
 function refreshPhoto(){$('mainPhoto').src=img(activeGallery[photoIndex]);document.querySelectorAll('.thumbs .thumb').forEach((el,i)=>el.classList.toggle('on',i===photoIndex));}
 function movePhoto(n){photoIndex=(photoIndex+n+activeGallery.length)%activeGallery.length;refreshPhoto();}
 function toggleAcc(el){const body=el.nextElementSibling,open=body.classList.toggle('open');el.querySelector('span').textContent=open?'−':'＋';}
